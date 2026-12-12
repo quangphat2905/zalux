@@ -1,17 +1,17 @@
 name: Windows build (accessibility branch)
 
 # Build bản Windows (Setup.exe + portable .zip) cho nhánh hỗ trợ trình đọc màn hình.
-# Không tạo release; tải file từ mục Artifacts của lần chạy.
+# Mỗi lần chạy tạo một bản phát hành công khai (pre-release) để tải exe không cần đăng nhập.
 on:
   push:
     branches: [a11y-windows]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: windows-a11y-${{ github.ref }}
+  group: windows-a11y-release-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -126,6 +126,29 @@ jobs:
           path: |
             dist/Zalux-Setup-x64.exe
             dist/zalux-r-windows-x64.zip
+      - name: Publish public pre-release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $versionLine = Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1
+          $version = $versionLine.Matches[0].Groups[1].Value
+          $tag = "v$version-a11y.${{ github.run_number }}"
+          $notes = @"
+          Bản Windows có hỗ trợ trình đọc màn hình (NVDA, JAWS, Narrator) cho người khiếm thị.
+
+          - Zalux-Setup-x64.exe: bộ cài đặt.
+          - zalux-r-windows-x64.zip: bản portable, giải nén rồi chạy zalux-r.exe.
+
+          Phím tắt: F1 nghe hướng dẫn, F6 hoặc Alt+1/2/3 chuyển vùng, mũi tên duyệt hội thoại và tin nhắn.
+          Chi tiết: docs/ACCESSIBILITY.md
+
+          Bản build từ nhánh a11y-windows, commit ${{ github.sha }}. Chưa ký số nên Windows SmartScreen có thể cảnh báo: chọn "More info" rồi "Run anyway".
+          "@
+          gh release create $tag dist/Zalux-Setup-x64.exe dist/zalux-r-windows-x64.zip `
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" `
+            --title "Zalux $version — hỗ trợ trình đọc màn hình (a11y.${{ github.run_number }})" `
+            --notes $notes --prerelease
       - name: Clippy gate (correctness)
         shell: pwsh
         run: cargo clippy --bin zalux-r -- -D clippy::correctness -D clippy::let_underscore_future
