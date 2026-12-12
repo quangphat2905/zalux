@@ -1,0 +1,64 @@
+# Hỗ trợ người khiếm thị
+
+Zalux đưa giao diện ra cây accessibility của hệ điều hành qua AccessKit, nên dùng được với trình đọc màn hình:
+
+- **Windows:** NVDA, JAWS, Narrator (UI Automation)
+- **Linux:** Orca (AT-SPI)
+- **macOS:** VoiceOver
+
+## Chế độ trình đọc màn hình
+
+Chế độ này tự bật khi có trình đọc màn hình kết nối vào cửa sổ Zalux. Khi bật:
+
+- Mọi nút trong ứng dụng có tên đọc được, nhận tiêu điểm bằng **Tab** và bấm được bằng **Enter** hoặc **Space**. Nút đang có tiêu điểm có viền màu hổ phách.
+- Tin nhắn mới được đọc tự động: tin trong hội thoại đang mở, và tin từ hội thoại khác chưa tắt thông báo ("Tin mới từ …").
+- Thông báo ngắn (toast), trạng thái đăng nhập QR và kết quả thao tác đều được đọc ra.
+
+Nếu trình đọc màn hình không được nhận ra, nhấn **Ctrl+Alt+A** để bật hoặc tắt chế độ này bằng tay.
+
+## Đăng nhập
+
+1. Nhấn **Tab** để tới nút **Lấy mã QR**, rồi nhấn **Enter**.
+2. Mở Zalo trên điện thoại, chọn biểu tượng quét mã QR và hướng camera vào màn hình máy tính.
+3. Dòng trạng thái được đọc tự động khi đã quét ("Xác nhận trên điện thoại") và khi đăng nhập xong.
+
+## Phím tắt
+
+| Phím | Tác dụng |
+| :--- | :--- |
+| **F1** | Đọc hướng dẫn phím tắt |
+| **F6** / **Shift+F6** | Chuyển giữa danh sách hội thoại, danh sách tin nhắn và ô soạn tin |
+| **Alt+1** | Tới danh sách hội thoại |
+| **Alt+2** | Tới tin nhắn của hội thoại đang mở |
+| **Alt+3** | Tới ô soạn tin |
+| **Alt+L** | Đọc tin nhắn cuối cùng |
+| **Alt+U** | Mở hội thoại chưa đọc kế tiếp |
+| **Ctrl+K** | Tìm kiếm hội thoại, bạn bè, tin nhắn |
+| **Ctrl+F** | Tìm trong hội thoại đang mở |
+| **Ctrl+,** | Cài đặt |
+| **Esc** | Đóng hộp thoại hoặc menu |
+| **Ctrl+Alt+A** | Bật hoặc tắt chế độ trình đọc màn hình |
+
+### Trong danh sách hội thoại
+
+- **Mũi tên lên/xuống**: duyệt từng hội thoại. Mỗi mục đọc tên, số tin chưa đọc, trạng thái ghim hoặc tắt thông báo, tin cuối và thời gian.
+- **Home** / **End**, **Page Up** / **Page Down**: về đầu, cuối, hoặc nhảy 10 mục.
+- Gõ **một chữ cái**: nhảy tới hội thoại có tên bắt đầu bằng chữ đó (không phân biệt dấu).
+- **Enter**: mở hội thoại và chuyển sang danh sách tin nhắn, đứng ở tin mới nhất.
+- **Esc**: về ô soạn tin.
+
+Khi đang tìm kiếm (Ctrl+K), Alt+1 duyệt các hội thoại khớp từ khoá.
+
+### Trong danh sách tin nhắn
+
+- **Mũi tên lên/xuống**: duyệt từng tin. Mỗi tin đọc người gửi, nội dung, thời gian và trạng thái (đã xem, đang gửi, gửi lỗi, số cảm xúc).
+- Ở tin cũ nhất, nhấn **mũi tên lên** thêm lần nữa để tải tin cũ hơn.
+- **Enter**: đọc toàn bộ tin, kèm tên tệp và chi tiết cảm xúc.
+- **R**: trả lời tin đang chọn (chuyển tới ô soạn tin).
+- **Ctrl+C**: sao chép nội dung tin.
+- **Esc**: về ô soạn tin.
+
+### Trong ô soạn tin
+
+- **Enter**: gửi tin (theo cài đặt "Enter để gửi").
+- **Tab** đi tới các nút đính kèm, emoji, định dạng và gửi.

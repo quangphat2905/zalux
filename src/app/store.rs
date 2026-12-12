@@ -116,6 +116,11 @@ pub struct AppStore {
     pub toast_error: bool,
     pub toast_seq: u64,
 
+    // --- Trình đọc màn hình: câu thông báo live (đọc khi đổi, không dời tiêu điểm) ---
+    pub a11y_announce: String,
+    pub a11y_announce_seq: u64,
+    pub a11y_announce_assertive: bool,
+
     // --- Picker: Sticker / Emoji / GIF ---
     pub sticker_open: bool,
     pub pick_tab: usize,
@@ -359,6 +364,9 @@ impl AppStore {
             toast: String::new(),
             toast_error: false,
             toast_seq: 0,
+            a11y_announce: String::new(),
+            a11y_announce_seq: 0,
+            a11y_announce_assertive: false,
             sticker_open: false,
             pick_tab: 0,
             sticker_kw: String::new(),
@@ -1042,9 +1050,27 @@ impl AppStore {
         self.label_manager_open = false;
     }
 
+    /// Nhờ trình đọc màn hình đọc `text` (vùng live ẩn trong RootShell). Không làm gì khi
+    /// chế độ trình đọc màn hình đang tắt. `urgent` ngắt lời đang đọc (dùng cho lỗi).
+    pub fn announce(&mut self, text: impl Into<String>, urgent: bool, cx: &mut Context<Self>) {
+        if !crate::ui::a11y::active() {
+            return;
+        }
+        let text = crate::ui::a11y::collapse_ws(&text.into());
+        if text.is_empty() {
+            return;
+        }
+        self.a11y_announce = text;
+        self.a11y_announce_assertive = urgent;
+        self.a11y_announce_seq = self.a11y_announce_seq.wrapping_add(1);
+        cx.notify();
+    }
+
     pub fn show_toast(&mut self, msg: impl Into<String>, error: bool, cx: &mut Context<Self>) {
         self.toast = msg.into();
         self.toast_error = error;
+        let spoken = self.toast.clone();
+        self.announce(spoken, error, cx);
         self.toast_seq = self.toast_seq.wrapping_add(1);
         let started = self.toast_seq;
         cx.notify();

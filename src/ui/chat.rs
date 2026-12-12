@@ -25,6 +25,7 @@ use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::scroll::{Scrollbar, ScrollbarMode};
 use gpui_component::tooltip::Tooltip;
 
+use crate::ui::a11y::A11yExt as _;
 use crate::api;
 use crate::app::{
     AppEvent, AppStore, MsgPreviewModalState, SideCtxMenu, SideCtxTarget, call_actions,
@@ -1282,6 +1283,7 @@ impl ChatPaneView {
                         .items_center()
                         .justify_center()
                         .opacity(0.32)
+                        .a11y_button(t(lang, "Không hỗ trợ gọi", "Calls unavailable"))
                         .tooltip(move |window, cx| {
                             Tooltip::new(t(lang, "Không hỗ trợ gọi", "Calls unavailable"))
                                 .build(window, cx)
@@ -1297,6 +1299,7 @@ impl ChatPaneView {
                         .items_center()
                         .justify_center()
                         .opacity(0.32)
+                        .a11y_button(t(lang, "Không hỗ trợ gọi video", "Video calls unavailable"))
                         .tooltip(move |window, cx| {
                             Tooltip::new(t(lang, "Không hỗ trợ gọi video", "Video calls unavailable"))
                                 .build(window, cx)
@@ -2445,6 +2448,7 @@ fn header_action_btn(
         .flex_shrink_0()
         .cursor_pointer()
         .hover(move |s| s.bg(hover_bg))
+        .a11y_button(tooltip)
         .tooltip(move |window, cx| Tooltip::new(tooltip).build(window, cx))
         .on_click(move |_, _, cx| {
             cx.stop_propagation();
@@ -2642,6 +2646,7 @@ pub(crate) fn render_group_greeting_card(
             .justify_center()
             .cursor_pointer()
             .hover(move |s| s.bg(pal.surface3))
+            .a11y_button(t(lang, "Thêm thành viên", "Add members"))
             .tooltip(move |window, cx| {
                 Tooltip::new(t(lang, "Thêm thành viên", "Add members")).build(window, cx)
             })

@@ -20,6 +20,7 @@ use gpui::{
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::tooltip::Tooltip;
 
+use crate::ui::a11y::A11yExt as _;
 use crate::api;
 use crate::app::{AppStore, chat_actions, social_actions, spawn_bg};
 use crate::i18n::{Lang, t};
@@ -705,6 +706,7 @@ impl Render for ContactManagerModalView {
                             .justify_center()
                             .cursor_pointer()
                             .hover(move |s| s.bg(pal.surface3))
+                            .a11y_button(t(lang, "Quét lại thống kê tương tác", "Rescan stats"))
                             .tooltip(move |w, cx| {
                                 Tooltip::new(t(lang, "Quét lại thống kê tương tác", "Rescan stats"))
                                     .build(w, cx)
@@ -1268,6 +1270,11 @@ impl Render for ContactManagerModalView {
                                                 .justify_center()
                                                 .cursor_pointer()
                                                 .hover(move |s| s.bg(pal.surface3))
+                                                .a11y_button(t(
+                                                        lang,
+                                                        "Xem thông tin",
+                                                        "View info",
+                                                    ))
                                                 .tooltip(move |w, cx| {
                                                     Tooltip::new(t(
                                                         lang,
@@ -1297,6 +1304,7 @@ impl Render for ContactManagerModalView {
                                             .justify_center()
                                             .cursor_pointer()
                                             .hover(move |s| s.bg(pal.surface3))
+                                            .a11y_button(t(lang, "Mở hội thoại", "Open chat"))
                                             .tooltip(move |w, cx| {
                                                 Tooltip::new(t(lang, "Mở hội thoại", "Open chat"))
                                                     .build(w, cx)

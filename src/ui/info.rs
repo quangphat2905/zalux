@@ -21,6 +21,7 @@ use gpui_component::Sizable;
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::tooltip::Tooltip;
 
+use crate::ui::a11y::A11yExt as _;
 use crate::api;
 use crate::app::{
     AppStore, LightboxItem, MsgPreviewModalState, ReminderDetailState, SideCtxMenu, SideCtxTarget,
@@ -818,6 +819,11 @@ impl InfoPanelView {
                     .justify_center()
                     .cursor_pointer()
                     .hover(move |s| s.bg(pal.surface3))
+                    .a11y_button(t(
+                            lang,
+                            "Lưu về máy…",
+                            "Save as…",
+                        ))
                     .tooltip(move |window, cx| {
                         gpui_component::tooltip::Tooltip::new(t(
                             lang,
@@ -4147,6 +4153,7 @@ pub fn render_person_card(
                             .flex_shrink_0()
                             .cursor_pointer()
                             .hover(move |s| s.bg(pal.accent2))
+                            .a11y_button(t(lang, "Lưu (Enter)", "Save (Enter)"))
                             .tooltip(move |w, cx| {
                                 Tooltip::new(t(lang, "Lưu (Enter)", "Save (Enter)")).build(w, cx)
                             })
@@ -4174,6 +4181,7 @@ pub fn render_person_card(
                             .flex_shrink_0()
                             .cursor_pointer()
                             .hover(move |s| s.bg(pal.surface3))
+                            .a11y_button(t(lang, "Huỷ (Esc)", "Cancel (Esc)"))
                             .tooltip(move |w, cx| {
                                 Tooltip::new(t(lang, "Huỷ (Esc)", "Cancel (Esc)")).build(w, cx)
                             })
@@ -4249,6 +4257,7 @@ pub fn render_person_card(
                         .flex_shrink_0()
                         .cursor_pointer()
                         .hover(move |s| s.bg(pal.surface3))
+                        .a11y_button(t(lang, "Đổi tên gợi nhớ", "Edit nickname"))
                         .tooltip(move |w, cx| {
                             Tooltip::new(t(lang, "Đổi tên gợi nhớ", "Edit nickname")).build(w, cx)
                         })
@@ -4271,6 +4280,7 @@ pub fn render_person_card(
                         .flex_shrink_0()
                         .cursor_pointer()
                         .hover(move |s| s.bg(pal.surface3))
+                        .a11y_button(t(lang, "Chỉnh sửa hồ sơ", "Edit profile"))
                         .tooltip(move |w, cx| {
                             Tooltip::new(t(lang, "Chỉnh sửa hồ sơ", "Edit profile")).build(w, cx)
                         })
@@ -5930,6 +5940,7 @@ pub fn render_group_card(
                                 .flex_shrink_0()
                                 .cursor_pointer()
                                 .hover(move |s| s.bg(pal.accent2))
+                                .a11y_button(t(lang, "Lưu (Enter)", "Save (Enter)"))
                                 .tooltip(move |w, cx| {
                                     Tooltip::new(t(lang, "Lưu (Enter)", "Save (Enter)"))
                                         .build(w, cx)
@@ -5965,6 +5976,7 @@ pub fn render_group_card(
                                 .flex_shrink_0()
                                 .cursor_pointer()
                                 .hover(move |s| s.bg(pal.surface3))
+                                .a11y_button(t(lang, "Huỷ (Esc)", "Cancel (Esc)"))
                                 .tooltip(move |w, cx| {
                                     Tooltip::new(t(lang, "Huỷ (Esc)", "Cancel (Esc)")).build(w, cx)
                                 })
@@ -6040,6 +6052,7 @@ pub fn render_group_card(
                             .flex_shrink_0()
                             .cursor_pointer()
                             .hover(move |s| s.bg(pal.surface3))
+                            .a11y_button(t(lang, "Đổi tên nhóm", "Edit group name"))
                             .tooltip(move |w, cx| {
                                 Tooltip::new(t(lang, "Đổi tên nhóm", "Edit group name"))
                                     .build(w, cx)
@@ -6135,6 +6148,7 @@ pub fn render_group_card(
                                     .flex_shrink_0()
                                     .cursor_pointer()
                                     .hover(move |s| s.bg(pal.accent2))
+                                    .a11y_button(t(lang, "Lưu (Enter)", "Save (Enter)"))
                                     .tooltip(move |w, cx| {
                                         Tooltip::new(t(lang, "Lưu (Enter)", "Save (Enter)"))
                                             .build(w, cx)
@@ -6164,6 +6178,7 @@ pub fn render_group_card(
                                     .flex_shrink_0()
                                     .cursor_pointer()
                                     .hover(move |s| s.bg(pal.surface3))
+                                    .a11y_button(t(lang, "Huỷ (Esc)", "Cancel (Esc)"))
                                     .tooltip(move |w, cx| {
                                         Tooltip::new(t(lang, "Huỷ (Esc)", "Cancel (Esc)"))
                                             .build(w, cx)
@@ -6247,6 +6262,11 @@ pub fn render_group_card(
                                 .flex_shrink_0()
                                 .cursor_pointer()
                                 .hover(move |s| s.bg(pal.surface3))
+                                .a11y_button(t(
+                                        lang,
+                                        "Chỉnh sửa mô tả nhóm",
+                                        "Edit group description",
+                                    ))
                                 .tooltip(move |w, cx| {
                                     Tooltip::new(t(
                                         lang,

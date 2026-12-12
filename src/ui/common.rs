@@ -24,6 +24,7 @@ use time::{OffsetDateTime, UtcOffset};
 use crate::api;
 use crate::app::{AppEvent, AppStore, media_cache};
 use crate::i18n::{self, Lang};
+use crate::ui::a11y::A11yExt as _;
 use crate::ui::icons::{IconKind, icon};
 use crate::ui::theme::{Palette, hex, hexa};
 
@@ -1767,6 +1768,7 @@ pub fn modal_backdrop(
     let anim_id = SharedString::from(format!("modal-enter-{id_el:?}"));
     div()
         .id(id_el)
+        .role(gpui::Role::Dialog)
         .absolute()
         .top_0()
         .left_0()
@@ -1834,6 +1836,11 @@ pub fn modal_header(
         .border_color(pal.border)
         .child(
             div()
+                .id(ElementId::Name(SharedString::from(format!(
+                    "modal-title-{:x}",
+                    hash_text_seed(title_str.as_ref())
+                ))))
+                .a11y_heading(title_str.clone(), 2)
                 .text_size(px(15.0))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(pal.text)
@@ -1843,6 +1850,7 @@ pub fn modal_header(
         .child(
             div()
                 .id(close_id)
+                .a11y_button(crate::ui::a11y::tr("Đóng", "Close"))
                 .size(px(28.0))
                 .rounded(px(7.0))
                 .flex()
@@ -1883,9 +1891,11 @@ pub fn action_btn(
     } else {
         (pal.surface2, pal.surface3, pal.text, pal.border)
     };
+    let label: SharedString = label.into();
 
     div()
         .id(id)
+        .a11y_button(label.clone())
         .flex()
         .items_center()
         .justify_center()
@@ -1905,7 +1915,7 @@ pub fn action_btn(
             cx.stop_propagation();
             on_click(window, cx);
         })
-        .child(label.into())
+        .child(label)
         .into_any_element()
 }
 
@@ -1933,6 +1943,7 @@ pub fn icon_btn(
 
     div()
         .id(id)
+        .a11y_toggle(crate::ui::a11y::icon_label(kind), active)
         .size(px(btn_sz))
         .rounded(px(9.0))
         .bg(bg)

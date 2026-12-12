@@ -16,6 +16,8 @@ use gpui::prelude::*;
 use gpui::{AnyElement, App, Entity, SharedString, Window, div, px};
 use gpui_component::tooltip::Tooltip;
 
+use crate::ui::a11y::A11yExt as _;
+
 use crate::api;
 use crate::app::{AppEvent, AppStore, chat_actions, social_actions};
 use crate::i18n::{Lang, t};
@@ -138,8 +140,19 @@ fn rail_nav_btn(
         )
     };
 
+    let a11y_label: SharedString = match badge.as_deref() {
+        Some(n) if !n.is_empty() => {
+            if crate::ui::a11y::is_en() {
+                format!("{tooltip}, {n} new").into()
+            } else {
+                format!("{tooltip}, {n} mới").into()
+            }
+        }
+        _ => tooltip.into(),
+    };
     let mut btn = div()
         .id(id)
+        .a11y_toggle(a11y_label, active)
         .relative()
         .size(px(42.0))
         .rounded(px(radius_px))
@@ -269,6 +282,11 @@ pub fn render_rail(store: &Entity<AppStore>, _window: &mut Window, cx: &mut App)
     let me_tip = SharedString::from(display_name.clone());
     let me_btn = div()
         .id("rail-me")
+        .a11y_button(if crate::ui::a11y::is_en() {
+            format!("Your profile: {display_name}")
+        } else {
+            format!("Hồ sơ của bạn: {display_name}")
+        })
         .relative()
         .size(px(42.0))
         .mb(px(8.0))
@@ -526,6 +544,7 @@ pub fn render_rail(store: &Entity<AppStore>, _window: &mut Window, cx: &mut App)
     };
     let mut btn_settings = div()
         .id("rail-btn-settings")
+        .a11y_button(settings_tooltip.clone())
         .relative()
         .size(px(42.0))
         .rounded(px(11.0))

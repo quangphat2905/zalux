@@ -17,6 +17,7 @@ use gpui_component::tooltip::Tooltip;
 use serde_json::json;
 use zalo_app::media::AccountStorageSummary;
 
+use crate::ui::a11y::A11yExt as _;
 use crate::api;
 use crate::app::{AppStore, spawn_bg};
 use crate::i18n::{Lang, t};
@@ -446,6 +447,7 @@ fn inspect_folder_btn(id: String, folder: String, lang: Lang, pal: Palette) -> A
         .flex_shrink_0()
         .cursor_pointer()
         .hover(move |s| s.bg(pal.surface3))
+        .a11y_button(tip)
         .tooltip(move |window, cx| Tooltip::new(tip).build(window, cx))
         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
         .on_click(move |_, _, cx| {
@@ -678,6 +680,7 @@ impl Render for StorageModalView {
                                     .hover(move |s| {
                                         s.bg(hexa(0x0b7cff, if pal.is_dark { 0.22 } else { 0.15 }))
                                     })
+                                    .a11y_button(t(lang, "Quét lại dung lượng", "Rescan storage"))
                                     .tooltip(move |window, cx| {
                                         Tooltip::new(t(lang, "Quét lại dung lượng", "Rescan storage"))
                                             .build(window, cx)
@@ -854,6 +857,7 @@ impl Render for StorageModalView {
                     .flex()
                     .flex_col()
                     .gap(px(2.0))
+                    .a11y_button(dl_tip.clone())
                     .tooltip(move |window, cx| Tooltip::new(dl_tip.clone()).build(window, cx))
                     .child(
                         div()

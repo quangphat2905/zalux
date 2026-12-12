@@ -1738,6 +1738,39 @@ pub fn handle_chat_event(store: &Entity<AppStore>, payload: Value, cx: &mut App)
 
             let is_latest_in_thread = update_thread_from_message(store, &tid, &m, active, cx);
 
+            // Trình đọc màn hình: đọc tin mới đến (hội thoại đang mở, hoặc hội thoại khác chưa tắt thông báo).
+            if !m.mine && crate::ui::a11y::active() && !crate::ui::rows::is_system(&m) {
+                let spoken = {
+                    let s = store.read(cx);
+                    let th = s.threads.iter().find(|t| t.id == tid);
+                    let muted = th.is_some_and(|t| t.muted);
+                    let is_group = th.is_some_and(|t| t.group);
+                    let tname = th.map(crate::ui::a11y::thread_display_name).unwrap_or_default();
+                    let body = crate::ui::a11y::message_body(&m);
+                    let sender = m.sender.trim();
+                    let who = if is_group && !sender.is_empty() {
+                        format!("{sender}: ")
+                    } else {
+                        String::new()
+                    };
+                    if active {
+                        let lead = if is_group { who } else { format!("{tname}: ") };
+                        Some(format!("{lead}{body}"))
+                    } else if !muted && !tname.is_empty() {
+                        Some(if crate::ui::a11y::is_en() {
+                            format!("New message from {tname}. {who}{body}")
+                        } else {
+                            format!("Tin mới từ {tname}. {who}{body}")
+                        })
+                    } else {
+                        None
+                    }
+                };
+                if let Some(text) = spoken {
+                    store.update(cx, |s, cx| s.announce(text, false, cx));
+                }
+            }
+
             // Desktop notification + âm báo: bỏ qua tin của chính mình và hội thoại tắt thông báo.
             if !m.mine {
                 let found_thread = store

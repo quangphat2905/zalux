@@ -16,7 +16,10 @@ use gpui::{
 };
 use serde_json::json;
 
+use gpui_component::live_region::LiveRegion;
+
 use crate::app::{AppEvent, AppStore, media_cache, social_actions};
+use crate::ui::a11y::A11yExt as _;
 use crate::i18n::{Lang, t};
 use crate::system::SystemManager;
 use crate::ui::common::{action_btn, render_avatar};
@@ -112,6 +115,11 @@ pub fn render_login(store: &Entity<AppStore>, _window: &mut Window, cx: &mut App
     let st_lang = store.clone();
     let lang_toggle = div()
         .id("login-lang-toggle")
+        .a11y_button(if lang == Lang::Vi {
+            "Switch to English"
+        } else {
+            "Chuyển sang tiếng Việt"
+        })
         .px(px(9.0))
         .py(px(4.0))
         .rounded(px(7.0))
@@ -151,6 +159,11 @@ pub fn render_login(store: &Entity<AppStore>, _window: &mut Window, cx: &mut App
                         .gap(px(1.0))
                         .child(
                             div()
+                                .id("login-title")
+                                .a11y_heading(
+                                    t(lang, "Zalux — Đăng nhập", "Zalux — Sign in"),
+                                    1,
+                                )
                                 .text_size(px(19.0))
                                 .font_weight(FontWeight::BOLD)
                                 .text_color(pal.text)
@@ -173,6 +186,13 @@ pub fn render_login(store: &Entity<AppStore>, _window: &mut Window, cx: &mut App
     // Khung hiển thị mã QR hoặc trạng thái chờ.
     let qr_inner: AnyElement = if let Some(qr_img) = qr_render_img {
         let mut qr_stack = div()
+            .id("login-qr")
+            .role(gpui::Role::Image)
+            .aria_label(t(
+                lang,
+                "Mã QR đăng nhập. Mở Zalo trên điện thoại, chọn biểu tượng quét mã QR rồi hướng camera vào màn hình máy tính.",
+                "Sign-in QR code. Open Zalo on your phone, tap the QR scan icon and point the camera at this screen.",
+            ))
             .relative()
             .size(px(224.0))
             .rounded(px(16.0))
@@ -318,7 +338,7 @@ pub fn render_login(store: &Entity<AppStore>, _window: &mut Window, cx: &mut App
         qr_msg
     };
 
-    let status_el = div()
+    let status_el = LiveRegion::new("login-status", status_text)
         .w_full()
         .px(px(12.0))
         .py(px(8.0))
@@ -336,8 +356,7 @@ pub fn render_login(store: &Entity<AppStore>, _window: &mut Window, cx: &mut App
         })
         .text_size(px(12.5))
         .text_color(if qr_err { pal.danger } else { pal.text2 })
-        .text_center()
-        .child(status_text);
+        .text_center();
 
     // Hàng nút hành động: Huỷ + Lấy mã QR / Lấy mã mới.
     let mut actions = div()

@@ -22,6 +22,7 @@ use gpui_component::Sizable as _;
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::tooltip::Tooltip;
 
+use crate::ui::a11y::A11yExt as _;
 use crate::api;
 use crate::app::{AppStore, call_actions, social_actions, spawn_bg};
 use crate::i18n::{Lang, t};
@@ -3506,6 +3507,7 @@ fn contact_tip_icon_btn(
         .flex_shrink_0()
         .cursor_pointer()
         .hover(move |s| s.bg(hover_bg))
+        .a11y_button(tooltip)
         .tooltip(move |window, cx| Tooltip::new(tooltip).build(window, cx))
         .on_mouse_down(MouseButton::Left, move |ev, window, cx| {
             cx.stop_propagation();

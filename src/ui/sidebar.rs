@@ -28,6 +28,7 @@ use gpui_component::Sizable as _;
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::tooltip::Tooltip;
 
+use crate::ui::a11y::A11yExt as _;
 use crate::api;
 use crate::app::{
     AppEvent, AppStore, MsgPreviewModalState, chat_actions, media_cache, social_actions, spawn_bg,
@@ -1353,6 +1354,7 @@ impl SidebarView {
                     .flex_shrink_0()
                     .cursor_pointer()
                     .hover(move |s| s.bg(pal.surface3))
+                    .a11y_button(t(lang, "Xoá từ khoá", "Clear search"))
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Xoá từ khoá", "Clear search")).build(window, cx)
                     })
@@ -1405,6 +1407,7 @@ impl SidebarView {
                 .flex_shrink_0()
                 .cursor_pointer()
                 .hover(move |s| s.bg(pal.surface3))
+                .a11y_button(t(lang, "Thêm bạn", "Add friend"))
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Thêm bạn", "Add friend")).build(window, cx)
                 })
@@ -1429,6 +1432,7 @@ impl SidebarView {
                 .flex_shrink_0()
                 .cursor_pointer()
                 .hover(move |s| s.bg(pal.surface3))
+                .a11y_button(t(lang, "Tạo nhóm chat", "Create group"))
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Tạo nhóm chat", "Create group")).build(window, cx)
                 })
@@ -1692,6 +1696,7 @@ impl SidebarView {
                     .justify_center()
                     .flex_shrink_0()
                     .cursor_pointer()
+                    .a11y_button(t(lang, "Xoá nhanh bộ lọc", "Clear active filter"))
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Xoá nhanh bộ lọc", "Clear active filter"))
                             .build(window, cx)
@@ -1735,6 +1740,7 @@ impl SidebarView {
                 .gap(px(5.0))
                 .px(px(6.0))
                 .rounded_full()
+                .a11y_button(tooltip_text.clone())
                 .tooltip(move |window, cx| Tooltip::new(tooltip_text.clone()).build(window, cx))
                 .bg(if has_active_filter {
                     active_bg
@@ -1837,6 +1843,21 @@ impl SidebarView {
                 active_label,
             );
             promote_draft_entries(&mut entries, &draft_timestamps);
+            // Trình đọc màn hình: ghi thứ tự đang hiển thị để phím mũi tên đi đúng danh sách.
+            crate::ui::a11y::set_nav_threads(
+                entries
+                    .iter()
+                    .map(|e| match e {
+                        SidebarEntry::Thread(t) => crate::ui::a11y::NavThread::Thread(t.id.clone()),
+                        SidebarEntry::StrangersGroup { count, unread, .. } => {
+                            crate::ui::a11y::NavThread::Strangers {
+                                count: *count,
+                                unread: *unread,
+                            }
+                        }
+                    })
+                    .collect(),
+            );
 
             let mut list_col = div().flex_1().min_h_0().w_full().flex().flex_col();
 
@@ -2367,6 +2388,13 @@ impl SidebarView {
             Vec::new()
         };
         matched_threads.sort_by_key(|th| search_thread_rank(th, &q));
+        // Trình đọc màn hình: Alt+1 duyệt đúng các hội thoại khớp từ khoá đang tìm.
+        crate::ui::a11y::set_nav_threads(
+            matched_threads
+                .iter()
+                .map(|th| crate::ui::a11y::NavThread::Thread(th.id.clone()))
+                .collect(),
+        );
 
         let q_fold = fold_vi_search(&q);
         let matched_friends: Vec<&api::FriendItem> = if scope == 0 || scope == 1 {
@@ -4144,6 +4172,11 @@ impl SidebarView {
                             .justify_center()
                             .cursor_pointer()
                             .hover(move |s| s.bg(pal.surface3))
+                            .a11y_button(t(
+                                    lang,
+                                    "Quét lại tin thu hồi & thùng rác",
+                                    "Rescan recalled & trash",
+                                ))
                             .tooltip(move |window, cx| {
                                 Tooltip::new(t(
                                     lang,

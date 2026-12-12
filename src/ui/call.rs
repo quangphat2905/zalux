@@ -20,6 +20,7 @@ use gpui_component::Sizable as _;
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::tooltip::Tooltip;
 
+use crate::ui::a11y::A11yExt as _;
 use crate::app::{AppStore, CallUi, GroupUi, call_actions, social_actions};
 use crate::i18n::{Lang, t};
 use crate::ui::common::{
@@ -164,6 +165,7 @@ impl CallPillView {
             .flex_shrink_0()
             .cursor_pointer()
             .hover(move |s| s.bg(hover_bg))
+            .a11y_button(tip)
             .tooltip(move |window, cx| Tooltip::new(tip).build(window, cx))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_click(move |_, window, cx| {
@@ -458,6 +460,7 @@ impl Render for CallPillView {
             .items_center()
             .when(self.dragging, |d| d.cursor_ns_resize())
             .when(!self.dragging, |d| d.cursor_pointer())
+            .a11y_button(pill_tip)
             .tooltip(move |window, cx| Tooltip::new(pill_tip).build(window, cx))
             .on_hover(cx.listener(|this, hov, _, cx| {
                 if this.hovered != *hov {

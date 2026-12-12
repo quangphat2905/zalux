@@ -25,6 +25,7 @@ use gpui::{
 };
 use gpui_component::tooltip::Tooltip;
 
+use crate::ui::a11y::A11yExt as _;
 use crate::api;
 use crate::app::{
     AppEvent, AppStore, SideCtxMenu, SideCtxTarget, SideMediaKind, chat_actions, media_cache,
@@ -556,6 +557,7 @@ fn lb_tool_btn(
         .gap(px(5.0))
         .cursor_pointer()
         .hover(|s| s.bg(hexa(0xffffff, 0.20)))
+        .a11y_button(tooltip)
         .tooltip(move |window, cx| Tooltip::new(tooltip).build(window, cx))
         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
         .on_click(move |_, window, cx| {
@@ -699,6 +701,7 @@ impl Render for LightboxView {
                     .text_color(hex(0xffffff))
                     .cursor_pointer()
                     .hover(|s| s.bg(hexa(0xffffff, 0.22)))
+                    .a11y_button(t(lang, "Đặt lại 100% (0)", "Reset 100% (0)"))
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Đặt lại 100% (0)", "Reset 100% (0)"))
                             .build(window, cx)
@@ -1228,6 +1231,11 @@ impl Render for LightboxView {
                         .justify_center()
                         .cursor_pointer()
                         .hover(|s| s.bg(hexa(0xffffff, 0.18)))
+                        .a11y_button(if vid_fs {
+                                t(lang, "Thu nhỏ video (F / Esc)", "Exit fullscreen (F / Esc)")
+                            } else {
+                                t(lang, "Phóng to toàn màn hình (F)", "Fullscreen (F)")
+                            })
                         .tooltip(move |window, cx| {
                             Tooltip::new(if vid_fs {
                                 t(lang, "Thu nhỏ video (F / Esc)", "Exit fullscreen (F / Esc)")
@@ -1755,6 +1763,7 @@ impl Render for LightboxView {
                                 .justify_center()
                                 .cursor_pointer()
                                 .hover(|s| s.bg(hexa(0xffffff, 0.22)))
+                                .a11y_button(t(lang, "Chọn cảm xúc", "Choose reaction"))
                                 .tooltip(move |window, cx| {
                                     Tooltip::new(t(lang, "Chọn cảm xúc", "Choose reaction"))
                                         .build(window, cx)

@@ -1,5 +1,7 @@
 //! Root GPUI Shell và điều phối toàn bộ giao diện Zalux (3-pane + Login + Overlays + Cửa sổ cuộc gọi).
 
+pub mod a11y;
+mod a11y_nav;
 pub mod active_call_window;
 pub mod bubbles;
 pub mod call;
@@ -81,7 +83,32 @@ pub struct RootShell {
     prev_person_open: bool,
     prev_group_open: bool,
     last_theme: String,
+    /// Điều hướng bàn phím cho trình đọc màn hình (F6 / Alt+1 / Alt+2).
+    nav_pane: Option<NavPane>,
+    nav_focus: FocusHandle,
+    nav_thread_cursor: Option<a11y::NavThread>,
+    /// Khoá tin nhắn đang đứng (`None` = tin mới nhất).
+    nav_msg_cursor: Option<String>,
+    last_logged_in: bool,
     _subs: Vec<Subscription>,
+}
+
+/// Vùng đang được duyệt bằng phím mũi tên.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum NavPane {
+    Threads,
+    Messages,
+}
+
+/// Khoá ổn định của tin nhắn để giữ vị trí con trỏ khi danh sách thay đổi.
+fn msg_key(m: &crate::api::Message) -> String {
+    if !m.id.is_empty() {
+        format!("i{}", m.id)
+    } else if !m.cli_id.is_empty() {
+        format!("c{}", m.cli_id)
+    } else {
+        format!("t{}", m.ts)
+    }
 }
 
 impl RootShell {
@@ -251,6 +278,11 @@ impl RootShell {
             prev_person_open: false,
             prev_group_open: false,
             last_theme: initial_theme,
+            nav_pane: None,
+            nav_focus: cx.focus_handle(),
+            nav_thread_cursor: None,
+            nav_msg_cursor: None,
+            last_logged_in: false,
             _subs: subs,
         }
     }
@@ -264,6 +296,12 @@ impl RootShell {
         let key = event.keystroke.key.as_str();
         let ctrl_or_cmd = event.keystroke.modifiers.control || event.keystroke.modifiers.platform;
         let shift = event.keystroke.modifiers.shift;
+
+        if self.handle_a11y_key(event, window, cx) {
+            window.prevent_default();
+            cx.stop_propagation();
+            return;
+        }
 
         if key == "escape" {
             crate::system::sound::stop_preview();
@@ -669,6 +707,7 @@ impl Render for RootShell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Giải phóng ngay GPU Texture Atlas của các ảnh đã bị đuổi khỏi LRU hoặc sau khi đóng Lightbox.
         let _ = crate::app::media_cache::flush_dropped_images_in_window(window, cx);
+        self.sync_a11y_state(window, cx);
 
         // Đồng bộ viewport + tiêu đề unread + theme gpui-component.
         let vp = window.viewport_size();
@@ -772,6 +811,7 @@ impl Render for RootShell {
             if needs_csd && !window.is_maximized() {
                 login_root = append_csd_resize_handles(login_root);
             }
+            login_root = login_root.child(self.render_a11y_layer(cx));
             login_root.text_style().font_fallbacks = Some(emoji_fallbacks);
             return login_root.into_any_element();
         }
@@ -1125,6 +1165,7 @@ impl Render for RootShell {
             root = append_csd_resize_handles(root);
         }
 
+        root = root.child(self.render_a11y_layer(cx));
         root.into_any_element()
     }
 }

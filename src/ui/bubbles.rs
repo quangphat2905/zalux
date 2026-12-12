@@ -18,6 +18,7 @@ use gpui_component::text::TextView;
 use gpui_component::tooltip::Tooltip;
 use serde_json::Value;
 
+use crate::ui::a11y::A11yExt as _;
 use crate::api;
 use crate::app::{
     AppStore, LightboxItem, MsgPreviewModalState, ReminderDetailState, call_actions, chat_actions,
@@ -2429,6 +2430,7 @@ fn render_hover_toolbar(
             .justify_center()
             .cursor_pointer()
             .hover(move |s| s.bg(hover_bg))
+            .a11y_button(tooltip)
             .tooltip(move |window, cx| Tooltip::new(tooltip).build(window, cx))
             .on_mouse_down(MouseButton::Left, move |ev, window, cx| {
                 cx.stop_propagation();
@@ -2601,6 +2603,7 @@ fn render_tick(m: &api::Message, idx: usize, pal: Palette, lang: Lang) -> AnyEle
         .id(ElementId::Name(SharedString::from(format!("tick-{idx}"))))
         .flex()
         .items_center()
+        .a11y_button(tip)
         .tooltip(move |window, cx| Tooltip::new(tip).build(window, cx))
         .child(inner)
         .into_any_element()
@@ -3971,6 +3974,7 @@ fn render_file_bubble(
         .flex()
         .items_center()
         .gap(px(10.0))
+        .a11y_button(full_title_tip.clone())
         .tooltip(move |window, cx| Tooltip::new(full_title_tip.clone()).build(window, cx))
         .when(has_local || savable, |el| {
             el.cursor_pointer()
@@ -4048,6 +4052,7 @@ fn render_file_bubble(
                     .justify_center()
                     .cursor_pointer()
                     .hover(move |s| s.bg(pal.accent_soft))
+                    .a11y_button(t(lang, "Mở tệp", "Open file"))
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Mở tệp", "Open file")).build(window, cx)
                     })
@@ -4069,6 +4074,7 @@ fn render_file_bubble(
                     .justify_center()
                     .cursor_pointer()
                     .hover(move |s| s.bg(pal.accent_soft))
+                    .a11y_button(t(lang, "Mở trong thư mục", "Open in folder"))
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Mở trong thư mục", "Open in folder"))
                             .build(window, cx)
@@ -4095,6 +4101,7 @@ fn render_file_bubble(
                 .justify_center()
                 .cursor_pointer()
                 .hover(move |s| s.bg(pal.accent_soft))
+                .a11y_button(t(lang, "Tải xuống", "Download"))
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Tải xuống", "Download")).build(window, cx)
                 })
@@ -4761,6 +4768,7 @@ fn render_contact_bubble(
                 .border_1()
                 .border_color(hexa(0x0f172a, 0.08))
                 .flex_shrink_0()
+                .a11y_button(t(lang, "Xem mã QR danh thiếp", "View contact QR code"))
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Xem mã QR danh thiếp", "View contact QR code"))
                         .build(window, cx)
@@ -5111,6 +5119,7 @@ fn render_bank_card(
                 .border_1()
                 .border_color(hexa(0x0f172a, 0.08))
                 .flex_shrink_0()
+                .a11y_button(t(lang, "Phóng to mã QR để quét", "Enlarge QR code to scan"))
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Phóng to mã QR để quét", "Enlarge QR code to scan"))
                         .build(window, cx)

@@ -19,6 +19,7 @@ Zalux được xây dựng từ gốc bằng **Rust** và **GPUI** (engine dựn
   - Lưu lại **tin nhắn đã thu hồi** và thùng rác ngay trên thanh điều hướng.
   - Ẩn hội thoại bảo vệ bằng **mã PIN 4 số (Argon2id)**, mở khóa trực tiếp từ ô tìm kiếm.
   - Mã hóa cục bộ bằng **SQLCipher AES-256** kết hợp khóa chủ lưu trong **OS Keyring** (Secret Service / Windows Credential Manager / Apple Keychain), tìm kiếm ngoại tuyến **FTS5 tiếng Việt không dấu < 50 ms**.
+- **Hỗ trợ người khiếm thị:** Dùng được với **NVDA, JAWS, Narrator** (Windows), Orca và VoiceOver; mọi nút có tên đọc được, tin nhắn mới tự đọc ra, duyệt hội thoại và tin nhắn hoàn toàn bằng bàn phím (F6, Alt+1/2/3). Xem [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
 - **Bộ tiện ích thực tế & tự cập nhật:**
   - **Quản lý dữ liệu & dung lượng:** Phân tách rõ tệp hội thoại, cache ảnh xem trước và cơ sở dữ liệu tin nhắn; dọn sạch bộ đệm không mất lịch sử.
   - **Quản lý bạn bè & tương tác:** Lọc bạn bè 0 tin nhắn / ít tương tác / theo nhãn để dọn gọn danh bạ.

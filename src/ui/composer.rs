@@ -29,6 +29,7 @@ use gpui_component::input::{
 };
 use gpui_component::tooltip::Tooltip;
 
+use crate::ui::a11y::A11yExt as _;
 use crate::api;
 use crate::app::{AppEvent, AppStore, chat_actions, media_actions, spawn_bg};
 use crate::emoji_shortcode;
@@ -1939,6 +1940,7 @@ impl ComposerView {
                 .flex_shrink_0()
                 .cursor_pointer()
                 .hover(move |s| s.bg(pal.surface3))
+                .a11y_button(t(lang, "Ẩn gợi ý", "Dismiss"))
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Ẩn gợi ý", "Dismiss")).build(window, cx)
                 })
@@ -2020,6 +2022,7 @@ impl ComposerView {
                         pal.surface3
                     })
                 })
+                .a11y_button(tooltip)
                 .tooltip(move |window, cx| Tooltip::new(tooltip).build(window, cx))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_click(move |_, window, cx| {
@@ -2093,6 +2096,7 @@ impl ComposerView {
                         gpui::transparent_black()
                     })
                     .cursor_pointer()
+                    .a11y_button(color_tip)
                     .tooltip(move |window, cx| Tooltip::new(color_tip).build(window, cx))
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .on_click(move |_, _, cx| {
@@ -2233,6 +2237,7 @@ impl ComposerView {
                     .justify_center()
                     .cursor_pointer()
                     .hover(move |s| s.bg(pal.surface3))
+                    .a11y_button(t(lang, "Ký hiệu nhanh", "Quick symbols"))
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Ký hiệu nhanh", "Quick symbols")).build(window, cx)
                     })
@@ -2354,6 +2359,7 @@ impl ComposerView {
                         pal.hover_subtle
                     })
                 })
+                .a11y_button(tooltip)
                 .tooltip(move |window, cx| Tooltip::new(tooltip).build(window, cx))
                 .on_click(move |_, window, cx| {
                     cx.stop_propagation();
@@ -2417,6 +2423,7 @@ impl ComposerView {
                             pal.hover_subtle
                         })
                     })
+                    .a11y_button(t(lang, "Emoji, Sticker & GIF", "Emoji, Stickers & GIFs"))
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Emoji, Sticker & GIF", "Emoji, Stickers & GIFs"))
                             .build(window, cx)
@@ -2505,6 +2512,7 @@ impl ComposerView {
                             pal.hover_subtle
                         })
                     })
+                    .a11y_button(t(lang, "Định dạng tin nhắn", "Format message"))
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Định dạng tin nhắn", "Format message"))
                             .build(window, cx)
@@ -2822,7 +2830,20 @@ impl Render for ComposerView {
         } else {
             14.0
         };
+        let ta_label = {
+            let st = self.store.read(cx);
+            let peer = st
+                .active_thread()
+                .map(crate::ui::a11y::thread_display_name)
+                .unwrap_or_default();
+            if lang == Lang::En {
+                format!("Message to {peer}")
+            } else {
+                format!("Soạn tin nhắn tới {peer}")
+            }
+        };
         let ta = Textarea::new(&self.draft_input)
+            .aria_label(ta_label)
             .font_family(cx.theme().font_family.clone())
             .text_size(px(uniform_font_px))
             .line_height(px((uniform_font_px * 1.42).round()))
@@ -2931,6 +2952,7 @@ impl Render for ComposerView {
                     ))
                 })
                 .active(|s| s.opacity(0.88))
+                .a11y_button(t(lang, "Gửi tin nhắn", "Send message"))
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Gửi tin nhắn", "Send message")).build(window, cx)
                 })
@@ -2954,6 +2976,7 @@ impl Render for ComposerView {
                 .flex_shrink_0()
                 .cursor_pointer()
                 .hover(move |s| s.bg(hexa(0x0b7cff, 0.26)))
+                .a11y_button(t(lang, "Gửi nhanh lượt thích", "Send quick like"))
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Gửi nhanh lượt thích", "Send quick like"))
                         .build(window, cx)

@@ -32,6 +32,7 @@ use gpui_component::Sizable as _;
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::tooltip::Tooltip;
 
+use crate::ui::a11y::A11yExt as _;
 use crate::api;
 use crate::app::{AppEvent, AppStore, media_actions, media_cache};
 use crate::i18n::{Lang, t};
@@ -496,6 +497,11 @@ impl PickerView {
                                 .justify_center()
                                 .cursor_pointer()
                                 .hover(move |s| s.bg(pal.surface3))
+                                .a11y_button(if big {
+                                        t(lang, "Thu gọn khung chọn", "Compact picker")
+                                    } else {
+                                        t(lang, "Mở rộng khung chọn", "Expand picker")
+                                    })
                                 .tooltip(move |window, cx| {
                                     Tooltip::new(if big {
                                         t(lang, "Thu gọn khung chọn", "Compact picker")
@@ -532,6 +538,7 @@ impl PickerView {
                             .justify_center()
                             .cursor_pointer()
                             .hover(move |s| s.bg(pal.surface3))
+                            .a11y_button(t(lang, "Đóng", "Close"))
                             .tooltip(move |window, cx| {
                                 Tooltip::new(t(lang, "Đóng", "Close")).build(window, cx)
                             })
@@ -1854,6 +1861,7 @@ impl PickerView {
                         .font_weight(FontWeight::MEDIUM)
                         .cursor_pointer()
                         .hover(move |s| s.bg(pal.surface3))
+                        .a11y_button(t(lang, "Tất cả emoji", "All emojis"))
                         .tooltip(move |window, cx| {
                             Tooltip::new(t(lang, "Tất cả emoji", "All emojis")).build(window, cx)
                         })
@@ -1902,6 +1910,7 @@ impl PickerView {
                         .justify_center()
                         .cursor_pointer()
                         .hover(move |s| s.bg(pal.surface3))
+                        .a11y_button(tip_label.clone())
                         .tooltip(move |window, cx| {
                             Tooltip::new(tip_label.clone()).build(window, cx)
                         })
