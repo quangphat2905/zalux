@@ -28,7 +28,7 @@ use gpui_component::Sizable as _;
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::tooltip::Tooltip;
 
-use crate::ui::a11y::A11yExt as _;
+use crate::ui::a11y::{self, A11yExt as _};
 use crate::api;
 use crate::app::{
     AppEvent, AppStore, MsgPreviewModalState, chat_actions, media_cache, social_actions, spawn_bg,
@@ -601,6 +601,10 @@ impl SidebarView {
         subscriptions.push(cx.subscribe(&store, |this, _store, ev: &AppEvent, cx| {
             if matches!(ev, AppEvent::ScrollSidebarTop) {
                 this.thread_scroll.scroll_to_item(0, ScrollStrategy::Top);
+                cx.notify();
+            }
+            if let AppEvent::ScrollSidebarToIndex(ix) = ev {
+                this.thread_scroll.scroll_to_item(*ix, ScrollStrategy::Center);
                 cx.notify();
             }
         }));
@@ -1936,7 +1940,7 @@ impl SidebarView {
                                         active_for_list.as_deref() == Some(th.id.as_str());
                                     let t_labels =
                                         resolve_label_colors(&th.label_ids, &labels_rc);
-                                    out.push(render_thread_row(
+                                    let row = render_thread_row(
                                         &store_for_list,
                                         th,
                                         is_active,
@@ -1946,21 +1950,30 @@ impl SidebarView {
                                         pal,
                                         lang,
                                         cx,
+                                    );
+                                    let ring = a11y::visual_thread_is(&a11y::NavThread::Thread(
+                                        th.id.clone(),
                                     ));
+                                    out.push(a11y::with_focus_ring(row, ring));
                                 }
                                 SidebarEntry::StrangersGroup {
                                     count,
                                     unread,
                                     last_ts,
                                 } => {
-                                    out.push(render_strangers_group_row(
+                                    let row = render_strangers_group_row(
                                         &store_for_list,
                                         *count,
                                         *unread,
                                         *last_ts,
                                         pal,
                                         lang,
-                                    ));
+                                    );
+                                    let ring = a11y::visual_thread_is(&a11y::NavThread::Strangers {
+                                        count: 0,
+                                        unread: 0,
+                                    });
+                                    out.push(a11y::with_focus_ring(row, ring));
                                 }
                             }
                         }
@@ -2802,7 +2815,8 @@ impl SidebarView {
                     lang,
                     cx,
                 );
-                scroll = scroll.child(row);
+                let ring = a11y::visual_thread_is(&a11y::NavThread::Thread(th.id.clone()));
+                scroll = scroll.child(a11y::with_focus_ring(row, ring));
             }
         }
 

@@ -240,6 +240,62 @@ pub fn nav_threads() -> Vec<NavThread> {
 }
 
 // ---------------------------------------------------------------------------
+// Con trỏ duyệt hiển thị trên màn hình (viền vàng) — cho người nhìn được cùng theo dõi
+// ---------------------------------------------------------------------------
+
+static VISUAL_THREAD: Mutex<Option<NavThread>> = Mutex::new(None);
+static VISUAL_MSG: Mutex<Option<usize>> = Mutex::new(None);
+
+/// RootShell gọi đầu mỗi khung hình, trước khi sidebar/khung chat dựng.
+pub fn set_visual_cursor(thread: Option<NavThread>, msg_idx: Option<usize>) {
+    if let Ok(mut g) = VISUAL_THREAD.lock() {
+        *g = thread;
+    }
+    if let Ok(mut g) = VISUAL_MSG.lock() {
+        *g = msg_idx;
+    }
+}
+
+pub fn visual_thread_is(entry: &NavThread) -> bool {
+    VISUAL_THREAD
+        .lock()
+        .map(|g| g.as_ref() == Some(entry))
+        .unwrap_or(false)
+}
+
+/// `true` nếu tin `idx` (hoặc nhóm tin `run`) đang được con trỏ trỏ tới.
+pub fn visual_msg_hit(idx: usize, run: &[usize]) -> bool {
+    VISUAL_MSG
+        .lock()
+        .map(|g| g.is_some_and(|c| c == idx || run.contains(&c)))
+        .unwrap_or(false)
+}
+
+/// Phủ viền vàng lên một dòng (không chặn chuột, không đổi kích thước dòng).
+pub fn with_focus_ring(el: gpui::AnyElement, on: bool) -> gpui::AnyElement {
+    use gpui::{IntoElement, ParentElement, div, px};
+    if !on {
+        return el;
+    }
+    div()
+        .relative()
+        .w_full()
+        .child(el)
+        .child(
+            div()
+                .absolute()
+                .top_0()
+                .left_0()
+                .right_0()
+                .bottom_0()
+                .rounded(px(8.0))
+                .border_3()
+                .border_color(focus_ring()),
+        )
+        .into_any_element()
+}
+
+// ---------------------------------------------------------------------------
 // Câu đọc cho hội thoại & tin nhắn
 // ---------------------------------------------------------------------------
 
@@ -405,7 +461,7 @@ pub fn message_label(m: &api::Message, is_group: bool, peer_name: &str) -> Strin
 pub fn help_text() -> &'static str {
     tr(
         "Phím tắt cho trình đọc màn hình. \
-         F6 hoặc Shift F6: chuyển giữa danh sách hội thoại, danh sách tin nhắn và ô soạn tin. \
+         F6 hoặc Tab: chuyển giữa danh sách hội thoại, danh sách tin nhắn và ô soạn tin, Shift Tab để quay lại. \
          Alt 1: danh sách hội thoại. Alt 2: tin nhắn của hội thoại đang mở. Alt 3: ô soạn tin. \
          Trong danh sách: mũi tên lên xuống để duyệt, Home và End về đầu cuối, \
          Enter để mở hội thoại hoặc đọc toàn bộ tin nhắn, gõ chữ cái để nhảy tới tên hội thoại, \
@@ -414,7 +470,7 @@ pub fn help_text() -> &'static str {
          Control K: tìm kiếm. Control F: tìm trong hội thoại. Control dấu phẩy: cài đặt. \
          Control Alt A: bật tắt chế độ trình đọc màn hình.",
         "Screen reader shortcuts. \
-         F6 or Shift F6: move between the conversation list, the message list and the message box. \
+         F6 or Tab: move between the conversation list, the message list and the message box, Shift Tab to go back. \
          Alt 1: conversation list. Alt 2: messages of the open conversation. Alt 3: message box. \
          In a list: up and down arrows to browse, Home and End for first and last, \
          Enter to open a conversation or read a whole message, type a letter to jump to a name, \

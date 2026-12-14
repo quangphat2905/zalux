@@ -16,6 +16,8 @@ Chế độ này tự bật khi có trình đọc màn hình kết nối vào c�
 
 Nếu trình đọc màn hình không được nhận ra, nhấn **Ctrl+Alt+A** để bật hoặc tắt chế độ này bằng tay.
 
+Mục đang duyệt bằng bàn phím (hội thoại hoặc tin nhắn) luôn có **viền vàng** và được cuộn vào giữa màn hình, nên người nhìn được (hoặc nhìn kém) có thể theo dõi cùng, kể cả khi không bật trình đọc màn hình.
+
 ## Đăng nhập
 
 1. Nhấn **Tab** để tới nút **Lấy mã QR**, rồi nhấn **Enter**.
@@ -28,6 +30,8 @@ Nếu trình đọc màn hình không được nhận ra, nhấn **Ctrl+Alt+A** 
 | :--- | :--- |
 | **F1** | Đọc hướng dẫn phím tắt |
 | **F6** / **Shift+F6** | Chuyển giữa danh sách hội thoại, danh sách tin nhắn và ô soạn tin |
+| **Tab** / **Shift+Tab** (khi đang ở danh sách) | Hội thoại → Tin nhắn → Ô soạn tin, và ngược lại |
+| **Mũi tên lên/xuống** (khi chưa chọn gì) | Vào danh sách hội thoại |
 | **Alt+1** | Tới danh sách hội thoại |
 | **Alt+2** | Tới tin nhắn của hội thoại đang mở |
 | **Alt+3** | Tới ô soạn tin |
@@ -44,7 +48,7 @@ Nếu trình đọc màn hình không được nhận ra, nhấn **Ctrl+Alt+A** 
 - **Mũi tên lên/xuống**: duyệt từng hội thoại. Mỗi mục đọc tên, số tin chưa đọc, trạng thái ghim hoặc tắt thông báo, tin cuối và thời gian.
 - **Home** / **End**, **Page Up** / **Page Down**: về đầu, cuối, hoặc nhảy 10 mục.
 - Gõ **một chữ cái**: nhảy tới hội thoại có tên bắt đầu bằng chữ đó (không phân biệt dấu).
-- **Enter**: mở hội thoại và chuyển sang danh sách tin nhắn, đứng ở tin mới nhất.
+- **Enter** hoặc **mũi tên phải**: mở hội thoại và chuyển sang danh sách tin nhắn, đứng ở tin mới nhất.
 - **Esc**: về ô soạn tin.
 
 Khi đang tìm kiếm (Ctrl+K), Alt+1 duyệt các hội thoại khớp từ khoá.
@@ -56,6 +60,7 @@ Khi đang tìm kiếm (Ctrl+K), Alt+1 duyệt các hội thoại khớp từ kho
 - **Enter**: đọc toàn bộ tin, kèm tên tệp và chi tiết cảm xúc.
 - **R**: trả lời tin đang chọn (chuyển tới ô soạn tin).
 - **Ctrl+C**: sao chép nội dung tin.
+- **Mũi tên trái** hoặc **Shift+Tab**: quay lại danh sách hội thoại.
 - **Esc**: về ô soạn tin.
 
 ### Trong ô soạn tin

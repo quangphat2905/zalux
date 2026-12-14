@@ -117,6 +117,17 @@ impl RootShell {
             }
         }
 
+        let plain_nav = !ctrl && !alt && !shift;
+        if self.nav_pane.is_none()
+            && plain_nav
+            && matches!(key, "up" | "down")
+            && (self.focus_handle.is_focused(window) || window.focused(cx).is_none())
+        {
+            // Chưa có gì được chọn: mũi tên đưa thẳng vào danh sách hội thoại.
+            self.enter_threads(window, cx);
+            return true;
+        }
+
         let Some(pane) = self.nav_pane else {
             return false;
         };
@@ -139,7 +150,8 @@ impl RootShell {
                     return false;
                 }
             }
-            (NavPane::Threads, "enter") if plain => self.activate_thread(window, cx),
+            (NavPane::Threads, "enter" | "right") if plain => self.activate_thread(window, cx),
+            (NavPane::Messages, "left") if plain => self.enter_threads(window, cx),
             (NavPane::Messages, "enter") if plain => self.read_current_message(cx),
             (NavPane::Messages, "c") if ctrl && !alt && !shift => self.copy_current_message(cx),
             (NavPane::Messages, "r") if plain && !shift => self.reply_current_message(cx),
@@ -239,8 +251,43 @@ impl RootShell {
                 .or_else(|| list.first().cloned());
         }
         self.nav_pane = Some(NavPane::Threads);
+        self.scroll_sidebar_to_cursor(cx);
         window.focus(&self.nav_focus, cx);
         cx.notify();
+    }
+
+    fn scroll_sidebar_to_cursor(&mut self, cx: &mut Context<Self>) {
+        let list = self.nav_thread_list(cx);
+        if let Some(ix) = self
+            .nav_thread_cursor
+            .as_ref()
+            .and_then(|c| list.iter().position(|x| x == c))
+        {
+            self.store
+                .update(cx, |_, cx| cx.emit(AppEvent::ScrollSidebarToIndex(ix)));
+        }
+    }
+
+    /// Tab / Shift+Tab khi đang ở danh sách: chuyển vùng (Hội thoại → Tin nhắn → Ô soạn tin).
+    /// Gọi từ bộ chặn phím (chạy trước phím tắt Tab mặc định của gpui-component).
+    pub(super) fn intercept_tab(
+        &mut self,
+        shift: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if self.nav_pane.is_none() || !self.nav_focus.is_focused(window) {
+            return false;
+        }
+        let has_active = self.store.read(cx).active.is_some();
+        match (self.nav_pane, shift) {
+            (Some(NavPane::Threads), false) if has_active => self.enter_messages(window, cx),
+            (Some(NavPane::Messages), false) => self.focus_composer(cx),
+            (Some(NavPane::Messages), true) => self.enter_threads(window, cx),
+            // Shift+Tab ở danh sách hội thoại, hoặc Tab khi chưa mở hội thoại: để Tab mặc định.
+            _ => return false,
+        }
+        true
     }
 
     fn enter_messages(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -323,6 +370,8 @@ impl RootShell {
                     self.boundary_cue(cx);
                 }
                 self.nav_thread_cursor = list.get(next).cloned();
+                self.store
+                    .update(cx, |_, cx| cx.emit(AppEvent::ScrollSidebarToIndex(next)));
             }
             NavPane::Messages => {
                 let visible = self.visible_msg_indices(cx);
@@ -601,9 +650,32 @@ impl RootShell {
                 self.nav_msg_cursor = None;
             }
         }
-        if self.nav_pane.is_some() && !self.nav_focus.is_focused(window) {
+        let nav_focused = self.nav_focus.is_focused(window);
+        if self.nav_pane.is_some() && !nav_focused {
             self.nav_pane = None;
+        } else if self.nav_pane.is_none() && nav_focused && logged_in {
+            // Tiêu điểm tới proxy bằng Tab: vào danh sách hội thoại.
+            let list = self.nav_thread_list(cx);
+            if !self.nav_thread_cursor.as_ref().is_some_and(|c| list.contains(c)) {
+                let active = self.store.read(cx).active.clone();
+                self.nav_thread_cursor = active
+                    .map(NavThread::Thread)
+                    .filter(|c| list.contains(c))
+                    .or_else(|| list.first().cloned());
+            }
+            self.nav_pane = Some(NavPane::Threads);
         }
+
+        // Viền vàng cho mục đang duyệt (sidebar & khung chat đọc trong cùng khung hình).
+        let (vis_thread, vis_msg) = match self.nav_pane {
+            Some(NavPane::Threads) => (self.nav_thread_cursor.clone(), None),
+            Some(NavPane::Messages) => {
+                let visible = self.visible_msg_indices(cx);
+                (None, self.msg_cursor_pos(&visible, cx).map(|p| visible[p]))
+            }
+            None => (None, None),
+        };
+        a11y::set_visual_cursor(vis_thread, vis_msg);
     }
 
     /// Phần tử ẩn: vùng live đọc thông báo + proxy danh sách đang duyệt.
@@ -628,7 +700,9 @@ impl RootShell {
             layer = layer.child(if urgent { region.assertive() } else { region });
         }
 
-        if let Some(pane) = self.nav_pane {
+        // Proxy luôn có mặt khi đã đăng nhập để Tab tới được danh sách hội thoại.
+        if self.store.read(cx).logged_in {
+            let pane = self.nav_pane.unwrap_or(NavPane::Threads);
             layer = layer.child(self.render_nav_proxy(pane, cx));
         }
         layer.into_any_element()

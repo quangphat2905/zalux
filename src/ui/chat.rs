@@ -701,14 +701,21 @@ impl ChatPaneView {
                         .child(empty_msg)
                         .into_any_element()
                 }
-                ChatListEntry::Row(r) => crate::ui::bubbles::render_message_row(
-                    &store_item,
-                    r,
-                    is_group,
-                    pal,
-                    window,
-                    cx,
-                ),
+                ChatListEntry::Row(r) => {
+                    let el = crate::ui::bubbles::render_message_row(
+                        &store_item,
+                        r,
+                        is_group,
+                        pal,
+                        window,
+                        cx,
+                    );
+                    let ring = match r {
+                        Row::Msg { idx, run, .. } => crate::ui::a11y::visual_msg_hit(*idx, run),
+                        _ => false,
+                    };
+                    crate::ui::a11y::with_focus_ring(el, ring)
+                }
                 ChatListEntry::Upload { done, tot } => {
                     let pct = if *tot > 0 {
                         ((*done * 100) / *tot).clamp(0, 100)

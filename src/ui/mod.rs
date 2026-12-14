@@ -177,6 +177,7 @@ impl RootShell {
                 | AppEvent::ScrollChatBottom
                 | AppEvent::ScrollChatToIndex(_)
                 | AppEvent::ScrollSidebarTop
+                | AppEvent::ScrollSidebarToIndex(_)
                 | AppEvent::MediaCacheUpdated(_)
                 | AppEvent::ComposerInsertText(_)
                 | AppEvent::ComposerSetDraft(_) => {
@@ -189,6 +190,24 @@ impl RootShell {
                 | AppEvent::FocusComposer => {}
             },
         ));
+
+        // Tab trong danh sách hội thoại/tin nhắn = chuyển vùng. Phải chặn trước khi phím tắt
+        // Tab (focus_next) của gpui-component chạy, nên dùng bộ chặn phím thay vì on_key_down.
+        let weak_self = cx.entity().downgrade();
+        subs.push(cx.intercept_keystrokes(move |ev, window, cx| {
+            let ks = &ev.keystroke;
+            let m = &ks.modifiers;
+            if ks.key != "tab" || m.control || m.alt || m.platform {
+                return;
+            }
+            let shift = m.shift;
+            let used = weak_self
+                .update(cx, |this, cx| this.intercept_tab(shift, window, cx))
+                .unwrap_or(false);
+            if used {
+                cx.stop_propagation();
+            }
+        }));
 
         subs.push(cx.observe_window_activation(window, |this, window, cx| {
             let active = window.is_window_active();
@@ -279,7 +298,7 @@ impl RootShell {
             prev_group_open: false,
             last_theme: initial_theme,
             nav_pane: None,
-            nav_focus: cx.focus_handle(),
+            nav_focus: cx.focus_handle().tab_stop(true),
             nav_thread_cursor: None,
             nav_msg_cursor: None,
             last_logged_in: false,

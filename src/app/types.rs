@@ -2072,6 +2072,8 @@ pub enum AppEvent {
     ScrollChatBottom,
     ScrollChatToIndex(usize),
     ScrollSidebarTop,
+    /// Cuộn danh sách hội thoại tới mục thứ `n` (con trỏ bàn phím).
+    ScrollSidebarToIndex(usize),
     LoggedInChanged(bool),
     FocusMainWindow,
     QuitApp,
