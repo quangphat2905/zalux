@@ -16,6 +16,8 @@ Chế độ này tự bật khi có trình đọc màn hình kết nối vào c�
 
 Nếu trình đọc màn hình không được nhận ra, nhấn **Ctrl+Alt+A** để bật hoặc tắt chế độ này bằng tay.
 
+Kể cả khi không có trình đọc màn hình, lần đầu nhấn **Tab** (hoặc F6, Alt+1) sẽ bật chế độ bàn phím: mọi nút nhận được tiêu điểm bằng Tab, và lần Tab đầu tiên đưa thẳng vào danh sách hội thoại.
+
 Mục đang duyệt bằng bàn phím (hội thoại hoặc tin nhắn) luôn có **viền vàng** và được cuộn vào giữa màn hình, nên người nhìn được (hoặc nhìn kém) có thể theo dõi cùng, kể cả khi không bật trình đọc màn hình.
 
 ## Đăng nhập
@@ -30,7 +32,7 @@ Mục đang duyệt bằng bàn phím (hội thoại hoặc tin nhắn) luôn c�
 | :--- | :--- |
 | **F1** | Đọc hướng dẫn phím tắt |
 | **F6** / **Shift+F6** | Chuyển giữa danh sách hội thoại, danh sách tin nhắn và ô soạn tin |
-| **Tab** / **Shift+Tab** (khi đang ở danh sách) | Hội thoại → Tin nhắn → Ô soạn tin, và ngược lại |
+| **Tab** / **Shift+Tab** | Đi qua từng vùng theo thứ tự: menu bên trái → tìm kiếm và các tab Ưu tiên/Khác/Phân loại → danh sách hội thoại → nút trên đầu khung chat (tìm kiếm, gọi thoại, gọi video, thêm tuỳ chọn) → danh sách tin nhắn → ô soạn tin và các nút đính kèm, gửi |
 | **Mũi tên lên/xuống** (khi chưa chọn gì) | Vào danh sách hội thoại |
 | **Alt+1** | Tới danh sách hội thoại |
 | **Alt+2** | Tới tin nhắn của hội thoại đang mở |

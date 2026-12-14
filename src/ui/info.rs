@@ -824,6 +824,7 @@ impl InfoPanelView {
                             "Lưu về máy…",
                             "Save as…",
                         ))
+                    .a11y_tab_region(crate::ui::a11y::TAB_INFO)
                     .tooltip(move |window, cx| {
                         gpui_component::tooltip::Tooltip::new(t(
                             lang,
@@ -4154,6 +4155,7 @@ pub fn render_person_card(
                             .cursor_pointer()
                             .hover(move |s| s.bg(pal.accent2))
                             .a11y_button(t(lang, "Lưu (Enter)", "Save (Enter)"))
+                            .a11y_tab_region(crate::ui::a11y::TAB_INFO)
                             .tooltip(move |w, cx| {
                                 Tooltip::new(t(lang, "Lưu (Enter)", "Save (Enter)")).build(w, cx)
                             })
@@ -4182,6 +4184,7 @@ pub fn render_person_card(
                             .cursor_pointer()
                             .hover(move |s| s.bg(pal.surface3))
                             .a11y_button(t(lang, "Huỷ (Esc)", "Cancel (Esc)"))
+                            .a11y_tab_region(crate::ui::a11y::TAB_INFO)
                             .tooltip(move |w, cx| {
                                 Tooltip::new(t(lang, "Huỷ (Esc)", "Cancel (Esc)")).build(w, cx)
                             })
@@ -4258,6 +4261,7 @@ pub fn render_person_card(
                         .cursor_pointer()
                         .hover(move |s| s.bg(pal.surface3))
                         .a11y_button(t(lang, "Đổi tên gợi nhớ", "Edit nickname"))
+                        .a11y_tab_region(crate::ui::a11y::TAB_INFO)
                         .tooltip(move |w, cx| {
                             Tooltip::new(t(lang, "Đổi tên gợi nhớ", "Edit nickname")).build(w, cx)
                         })
@@ -4281,6 +4285,7 @@ pub fn render_person_card(
                         .cursor_pointer()
                         .hover(move |s| s.bg(pal.surface3))
                         .a11y_button(t(lang, "Chỉnh sửa hồ sơ", "Edit profile"))
+                        .a11y_tab_region(crate::ui::a11y::TAB_INFO)
                         .tooltip(move |w, cx| {
                             Tooltip::new(t(lang, "Chỉnh sửa hồ sơ", "Edit profile")).build(w, cx)
                         })
@@ -5941,6 +5946,7 @@ pub fn render_group_card(
                                 .cursor_pointer()
                                 .hover(move |s| s.bg(pal.accent2))
                                 .a11y_button(t(lang, "Lưu (Enter)", "Save (Enter)"))
+                                .a11y_tab_region(crate::ui::a11y::TAB_INFO)
                                 .tooltip(move |w, cx| {
                                     Tooltip::new(t(lang, "Lưu (Enter)", "Save (Enter)"))
                                         .build(w, cx)
@@ -5977,6 +5983,7 @@ pub fn render_group_card(
                                 .cursor_pointer()
                                 .hover(move |s| s.bg(pal.surface3))
                                 .a11y_button(t(lang, "Huỷ (Esc)", "Cancel (Esc)"))
+                                .a11y_tab_region(crate::ui::a11y::TAB_INFO)
                                 .tooltip(move |w, cx| {
                                     Tooltip::new(t(lang, "Huỷ (Esc)", "Cancel (Esc)")).build(w, cx)
                                 })
@@ -6053,6 +6060,7 @@ pub fn render_group_card(
                             .cursor_pointer()
                             .hover(move |s| s.bg(pal.surface3))
                             .a11y_button(t(lang, "Đổi tên nhóm", "Edit group name"))
+                            .a11y_tab_region(crate::ui::a11y::TAB_INFO)
                             .tooltip(move |w, cx| {
                                 Tooltip::new(t(lang, "Đổi tên nhóm", "Edit group name"))
                                     .build(w, cx)
@@ -6149,6 +6157,7 @@ pub fn render_group_card(
                                     .cursor_pointer()
                                     .hover(move |s| s.bg(pal.accent2))
                                     .a11y_button(t(lang, "Lưu (Enter)", "Save (Enter)"))
+                                    .a11y_tab_region(crate::ui::a11y::TAB_INFO)
                                     .tooltip(move |w, cx| {
                                         Tooltip::new(t(lang, "Lưu (Enter)", "Save (Enter)"))
                                             .build(w, cx)
@@ -6179,6 +6188,7 @@ pub fn render_group_card(
                                     .cursor_pointer()
                                     .hover(move |s| s.bg(pal.surface3))
                                     .a11y_button(t(lang, "Huỷ (Esc)", "Cancel (Esc)"))
+                                    .a11y_tab_region(crate::ui::a11y::TAB_INFO)
                                     .tooltip(move |w, cx| {
                                         Tooltip::new(t(lang, "Huỷ (Esc)", "Cancel (Esc)"))
                                             .build(w, cx)
@@ -6267,6 +6277,7 @@ pub fn render_group_card(
                                         "Chỉnh sửa mô tả nhóm",
                                         "Edit group description",
                                     ))
+                                .a11y_tab_region(crate::ui::a11y::TAB_INFO)
                                 .tooltip(move |w, cx| {
                                     Tooltip::new(t(
                                         lang,

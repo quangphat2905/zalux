@@ -2431,6 +2431,7 @@ fn render_hover_toolbar(
             .cursor_pointer()
             .hover(move |s| s.bg(hover_bg))
             .a11y_button(tooltip)
+            .a11y_tab_region(crate::ui::a11y::TAB_MESSAGES)
             .tooltip(move |window, cx| Tooltip::new(tooltip).build(window, cx))
             .on_mouse_down(MouseButton::Left, move |ev, window, cx| {
                 cx.stop_propagation();
@@ -2604,6 +2605,7 @@ fn render_tick(m: &api::Message, idx: usize, pal: Palette, lang: Lang) -> AnyEle
         .flex()
         .items_center()
         .a11y_button(tip)
+        .a11y_tab_region(crate::ui::a11y::TAB_MESSAGES)
         .tooltip(move |window, cx| Tooltip::new(tip).build(window, cx))
         .child(inner)
         .into_any_element()
@@ -3975,6 +3977,7 @@ fn render_file_bubble(
         .items_center()
         .gap(px(10.0))
         .a11y_button(full_title_tip.clone())
+        .a11y_tab_region(crate::ui::a11y::TAB_MESSAGES)
         .tooltip(move |window, cx| Tooltip::new(full_title_tip.clone()).build(window, cx))
         .when(has_local || savable, |el| {
             el.cursor_pointer()
@@ -4053,6 +4056,7 @@ fn render_file_bubble(
                     .cursor_pointer()
                     .hover(move |s| s.bg(pal.accent_soft))
                     .a11y_button(t(lang, "Mở tệp", "Open file"))
+                    .a11y_tab_region(crate::ui::a11y::TAB_MESSAGES)
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Mở tệp", "Open file")).build(window, cx)
                     })
@@ -4075,6 +4079,7 @@ fn render_file_bubble(
                     .cursor_pointer()
                     .hover(move |s| s.bg(pal.accent_soft))
                     .a11y_button(t(lang, "Mở trong thư mục", "Open in folder"))
+                    .a11y_tab_region(crate::ui::a11y::TAB_MESSAGES)
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Mở trong thư mục", "Open in folder"))
                             .build(window, cx)
@@ -4102,6 +4107,7 @@ fn render_file_bubble(
                 .cursor_pointer()
                 .hover(move |s| s.bg(pal.accent_soft))
                 .a11y_button(t(lang, "Tải xuống", "Download"))
+                .a11y_tab_region(crate::ui::a11y::TAB_MESSAGES)
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Tải xuống", "Download")).build(window, cx)
                 })
@@ -4769,6 +4775,7 @@ fn render_contact_bubble(
                 .border_color(hexa(0x0f172a, 0.08))
                 .flex_shrink_0()
                 .a11y_button(t(lang, "Xem mã QR danh thiếp", "View contact QR code"))
+                .a11y_tab_region(crate::ui::a11y::TAB_MESSAGES)
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Xem mã QR danh thiếp", "View contact QR code"))
                         .build(window, cx)
@@ -5120,6 +5127,7 @@ fn render_bank_card(
                 .border_color(hexa(0x0f172a, 0.08))
                 .flex_shrink_0()
                 .a11y_button(t(lang, "Phóng to mã QR để quét", "Enlarge QR code to scan"))
+                .a11y_tab_region(crate::ui::a11y::TAB_MESSAGES)
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Phóng to mã QR để quét", "Enlarge QR code to scan"))
                         .build(window, cx)

@@ -131,7 +131,7 @@ impl RootShell {
         let Some(pane) = self.nav_pane else {
             return false;
         };
-        if !self.nav_focus.is_focused(window) {
+        if self.nav_focused(window) != Some(pane) {
             return false;
         }
 
@@ -171,10 +171,10 @@ impl RootShell {
         // Vòng vùng: 0 = Hội thoại, 1 = Tin nhắn, 2 = Ô soạn tin (hai vùng sau cần hội thoại đang mở).
         let has_active = self.store.read(cx).active.is_some();
         let regions: &[u8] = if has_active { &[0, 1, 2] } else { &[0] };
-        let current = match self.nav_pane {
-            Some(NavPane::Threads) if self.nav_focus.is_focused(window) => 0,
-            Some(NavPane::Messages) if self.nav_focus.is_focused(window) => 1,
-            _ => 2,
+        let current = match self.nav_focused(window) {
+            Some(NavPane::Threads) => 0,
+            Some(NavPane::Messages) => 1,
+            None => 2,
         };
         let next = match regions.iter().position(|&r| r == current) {
             Some(p) => {
@@ -225,7 +225,20 @@ impl RootShell {
             .collect()
     }
 
+    /// Lần Tab đầu tiên: bật chế độ bàn phím, đưa tiêu điểm vào danh sách hội thoại.
+    pub(super) fn start_keyboard_nav(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        window.refresh();
+        if !self.store.read(cx).logged_in || self.nav_focused(window).is_some() {
+            return false;
+        }
+        self.enter_threads(window, cx);
+        self.nav_pane.is_some()
+    }
+
     fn enter_threads(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if a11y::enable_keyboard_nav() {
+            window.refresh();
+        }
         self.store.update(cx, |s, cx| {
             if s.rail_tab != 0 {
                 s.rail_tab = 0;
@@ -268,29 +281,21 @@ impl RootShell {
         }
     }
 
-    /// Tab / Shift+Tab khi đang ở danh sách: chuyển vùng (Hội thoại → Tin nhắn → Ô soạn tin).
-    /// Gọi từ bộ chặn phím (chạy trước phím tắt Tab mặc định của gpui-component).
-    pub(super) fn intercept_tab(
-        &mut self,
-        shift: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> bool {
-        if self.nav_pane.is_none() || !self.nav_focus.is_focused(window) {
-            return false;
+    /// Proxy danh sách nào đang giữ tiêu điểm.
+    pub(super) fn nav_focused(&self, window: &Window) -> Option<NavPane> {
+        if self.nav_focus.is_focused(window) {
+            Some(NavPane::Threads)
+        } else if self.nav_msg_focus.is_focused(window) {
+            Some(NavPane::Messages)
+        } else {
+            None
         }
-        let has_active = self.store.read(cx).active.is_some();
-        match (self.nav_pane, shift) {
-            (Some(NavPane::Threads), false) if has_active => self.enter_messages(window, cx),
-            (Some(NavPane::Messages), false) => self.focus_composer(cx),
-            (Some(NavPane::Messages), true) => self.enter_threads(window, cx),
-            // Shift+Tab ở danh sách hội thoại, hoặc Tab khi chưa mở hội thoại: để Tab mặc định.
-            _ => return false,
-        }
-        true
     }
 
     fn enter_messages(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if a11y::enable_keyboard_nav() {
+            window.refresh();
+        }
         let (has_active, rail_tab) = {
             let s = self.store.read(cx);
             (s.active.is_some(), s.rail_tab)
@@ -325,7 +330,7 @@ impl RootShell {
             self.nav_msg_cursor = None;
         }
         self.nav_pane = Some(NavPane::Messages);
-        window.focus(&self.nav_focus, cx);
+        window.focus(&self.nav_msg_focus, cx);
         cx.notify();
     }
 
@@ -650,20 +655,35 @@ impl RootShell {
                 self.nav_msg_cursor = None;
             }
         }
-        let nav_focused = self.nav_focus.is_focused(window);
-        if self.nav_pane.is_some() && !nav_focused {
-            self.nav_pane = None;
-        } else if self.nav_pane.is_none() && nav_focused && logged_in {
-            // Tiêu điểm tới proxy bằng Tab: vào danh sách hội thoại.
-            let list = self.nav_thread_list(cx);
-            if !self.nav_thread_cursor.as_ref().is_some_and(|c| list.contains(c)) {
-                let active = self.store.read(cx).active.clone();
-                self.nav_thread_cursor = active
-                    .map(NavThread::Thread)
-                    .filter(|c| list.contains(c))
-                    .or_else(|| list.first().cloned());
+        // Vùng đang duyệt = proxy đang giữ tiêu điểm (tới bằng Tab, phím tắt hoặc chuột).
+        let focused = if logged_in { self.nav_focused(window) } else { None };
+        if focused != self.nav_pane {
+            match focused {
+                Some(NavPane::Threads) => {
+                    let list = self.nav_thread_list(cx);
+                    if !self.nav_thread_cursor.as_ref().is_some_and(|c| list.contains(c)) {
+                        let active = self.store.read(cx).active.clone();
+                        self.nav_thread_cursor = active
+                            .map(NavThread::Thread)
+                            .filter(|c| list.contains(c))
+                            .or_else(|| list.first().cloned());
+                    }
+                }
+                Some(NavPane::Messages) => {
+                    let still_there = self.nav_msg_cursor.as_ref().is_some_and(|k| {
+                        self.store
+                            .read(cx)
+                            .messages
+                            .iter()
+                            .any(|m| !m.hidden && &msg_key(m) == k)
+                    });
+                    if !still_there {
+                        self.nav_msg_cursor = None;
+                    }
+                }
+                None => {}
             }
-            self.nav_pane = Some(NavPane::Threads);
+            self.nav_pane = focused;
         }
 
         // Viền vàng cho mục đang duyệt (sidebar & khung chat đọc trong cùng khung hình).
@@ -700,10 +720,16 @@ impl RootShell {
             layer = layer.child(if urgent { region.assertive() } else { region });
         }
 
-        // Proxy luôn có mặt khi đã đăng nhập để Tab tới được danh sách hội thoại.
-        if self.store.read(cx).logged_in {
-            let pane = self.nav_pane.unwrap_or(NavPane::Threads);
-            layer = layer.child(self.render_nav_proxy(pane, cx));
+        // Hai proxy luôn có mặt (khi đã đăng nhập / đang mở hội thoại) để Tab tới được.
+        let (logged_in, has_active) = {
+            let s = self.store.read(cx);
+            (s.logged_in, s.active.is_some())
+        };
+        if logged_in {
+            layer = layer.child(self.render_nav_proxy(NavPane::Threads, cx));
+            if has_active {
+                layer = layer.child(self.render_nav_proxy(NavPane::Messages, cx));
+            }
         }
         layer.into_any_element()
     }
@@ -785,7 +811,10 @@ impl RootShell {
 
         div()
             .id(SharedString::from(container_id))
-            .track_focus(&self.nav_focus)
+            .track_focus(match pane {
+                NavPane::Threads => &self.nav_focus,
+                NavPane::Messages => &self.nav_msg_focus,
+            })
             .role(Role::List)
             .aria_label(container_label)
             .size(px(1.0))

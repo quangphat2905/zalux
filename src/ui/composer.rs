@@ -1941,6 +1941,7 @@ impl ComposerView {
                 .cursor_pointer()
                 .hover(move |s| s.bg(pal.surface3))
                 .a11y_button(t(lang, "Ẩn gợi ý", "Dismiss"))
+                .a11y_tab_region(crate::ui::a11y::TAB_COMPOSER)
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Ẩn gợi ý", "Dismiss")).build(window, cx)
                 })
@@ -2023,6 +2024,7 @@ impl ComposerView {
                     })
                 })
                 .a11y_button(tooltip)
+                .a11y_tab_region(crate::ui::a11y::TAB_COMPOSER)
                 .tooltip(move |window, cx| Tooltip::new(tooltip).build(window, cx))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_click(move |_, window, cx| {
@@ -2097,6 +2099,7 @@ impl ComposerView {
                     })
                     .cursor_pointer()
                     .a11y_button(color_tip)
+                    .a11y_tab_region(crate::ui::a11y::TAB_COMPOSER)
                     .tooltip(move |window, cx| Tooltip::new(color_tip).build(window, cx))
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .on_click(move |_, _, cx| {
@@ -2238,6 +2241,7 @@ impl ComposerView {
                     .cursor_pointer()
                     .hover(move |s| s.bg(pal.surface3))
                     .a11y_button(t(lang, "Ký hiệu nhanh", "Quick symbols"))
+                    .a11y_tab_region(crate::ui::a11y::TAB_COMPOSER)
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Ký hiệu nhanh", "Quick symbols")).build(window, cx)
                     })
@@ -2360,6 +2364,7 @@ impl ComposerView {
                     })
                 })
                 .a11y_button(tooltip)
+                .a11y_tab_region(crate::ui::a11y::TAB_COMPOSER)
                 .tooltip(move |window, cx| Tooltip::new(tooltip).build(window, cx))
                 .on_click(move |_, window, cx| {
                     cx.stop_propagation();
@@ -2424,6 +2429,7 @@ impl ComposerView {
                         })
                     })
                     .a11y_button(t(lang, "Emoji, Sticker & GIF", "Emoji, Stickers & GIFs"))
+                    .a11y_tab_region(crate::ui::a11y::TAB_COMPOSER)
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Emoji, Sticker & GIF", "Emoji, Stickers & GIFs"))
                             .build(window, cx)
@@ -2513,6 +2519,7 @@ impl ComposerView {
                         })
                     })
                     .a11y_button(t(lang, "Định dạng tin nhắn", "Format message"))
+                    .a11y_tab_region(crate::ui::a11y::TAB_COMPOSER)
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Định dạng tin nhắn", "Format message"))
                             .build(window, cx)
@@ -2843,6 +2850,7 @@ impl Render for ComposerView {
             }
         };
         let ta = Textarea::new(&self.draft_input)
+            .tab_index(crate::ui::a11y::TAB_COMPOSER)
             .aria_label(ta_label)
             .font_family(cx.theme().font_family.clone())
             .text_size(px(uniform_font_px))
@@ -2953,6 +2961,7 @@ impl Render for ComposerView {
                 })
                 .active(|s| s.opacity(0.88))
                 .a11y_button(t(lang, "Gửi tin nhắn", "Send message"))
+                .a11y_tab_region(crate::ui::a11y::TAB_COMPOSER)
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Gửi tin nhắn", "Send message")).build(window, cx)
                 })
@@ -2977,6 +2986,7 @@ impl Render for ComposerView {
                 .cursor_pointer()
                 .hover(move |s| s.bg(hexa(0x0b7cff, 0.26)))
                 .a11y_button(t(lang, "Gửi nhanh lượt thích", "Send quick like"))
+                .a11y_tab_region(crate::ui::a11y::TAB_COMPOSER)
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Gửi nhanh lượt thích", "Send quick like"))
                         .build(window, cx)

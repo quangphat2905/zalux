@@ -1337,6 +1337,7 @@ impl SidebarView {
             .child(
                 div().flex_1().min_w_0().child(
                     Input::new(&self.search_input)
+                        .tab_index(a11y::TAB_SIDEBAR)
                         .appearance(false)
                         .bordered(false)
                         .focus_bordered(false)
@@ -1359,6 +1360,7 @@ impl SidebarView {
                     .cursor_pointer()
                     .hover(move |s| s.bg(pal.surface3))
                     .a11y_button(t(lang, "Xoá từ khoá", "Clear search"))
+                    .a11y_tab_region(crate::ui::a11y::TAB_SIDEBAR)
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Xoá từ khoá", "Clear search")).build(window, cx)
                     })
@@ -1412,6 +1414,7 @@ impl SidebarView {
                 .cursor_pointer()
                 .hover(move |s| s.bg(pal.surface3))
                 .a11y_button(t(lang, "Thêm bạn", "Add friend"))
+                .a11y_tab_region(crate::ui::a11y::TAB_SIDEBAR)
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Thêm bạn", "Add friend")).build(window, cx)
                 })
@@ -1437,6 +1440,7 @@ impl SidebarView {
                 .cursor_pointer()
                 .hover(move |s| s.bg(pal.surface3))
                 .a11y_button(t(lang, "Tạo nhóm chat", "Create group"))
+                .a11y_tab_region(crate::ui::a11y::TAB_SIDEBAR)
                 .tooltip(move |window, cx| {
                     Tooltip::new(t(lang, "Tạo nhóm chat", "Create group")).build(window, cx)
                 })
@@ -1490,6 +1494,8 @@ impl SidebarView {
                             .id(ElementId::Name(SharedString::from(format!(
                                 "search-scope-{sc_idx}"
                             ))))
+                            .a11y_toggle(sc_lbl, active)
+                            .a11y_tab_region(crate::ui::a11y::TAB_SIDEBAR)
                             .px(px(10.0))
                             .py(px(5.0))
                             .rounded_full()
@@ -1541,6 +1547,8 @@ impl SidebarView {
             let st_p = self.store.clone();
             let mut tab_prior = div()
                 .id("side-tab-prior")
+                .a11y_toggle(t(lang, "Ưu tiên", "Focused"), prior_active)
+                .a11y_tab_region(crate::ui::a11y::TAB_SIDEBAR)
                 .h(px(28.0))
                 .flex()
                 .items_center()
@@ -1598,6 +1606,8 @@ impl SidebarView {
             let st_o = self.store.clone();
             let mut tab_other_btn = div()
                 .id("side-tab-other")
+                .a11y_toggle(t(lang, "Khác", "Other"), other_active)
+                .a11y_tab_region(crate::ui::a11y::TAB_SIDEBAR)
                 .h(px(28.0))
                 .flex()
                 .items_center()
@@ -1701,6 +1711,7 @@ impl SidebarView {
                     .flex_shrink_0()
                     .cursor_pointer()
                     .a11y_button(t(lang, "Xoá nhanh bộ lọc", "Clear active filter"))
+                    .a11y_tab_region(crate::ui::a11y::TAB_SIDEBAR)
                     .tooltip(move |window, cx| {
                         Tooltip::new(t(lang, "Xoá nhanh bộ lọc", "Clear active filter"))
                             .build(window, cx)
@@ -1745,6 +1756,7 @@ impl SidebarView {
                 .px(px(6.0))
                 .rounded_full()
                 .a11y_button(tooltip_text.clone())
+                .a11y_tab_region(crate::ui::a11y::TAB_SIDEBAR)
                 .tooltip(move |window, cx| Tooltip::new(tooltip_text.clone()).build(window, cx))
                 .bg(if has_active_filter {
                     active_bg
@@ -4191,6 +4203,7 @@ impl SidebarView {
                                     "Quét lại tin thu hồi & thùng rác",
                                     "Rescan recalled & trash",
                                 ))
+                            .a11y_tab_region(crate::ui::a11y::TAB_SIDEBAR)
                             .tooltip(move |window, cx| {
                                 Tooltip::new(t(
                                     lang,

@@ -68,6 +68,28 @@ pub fn tr(vi: &'static str, en_text: &'static str) -> &'static str {
     if en() { en_text } else { vi }
 }
 
+/// Thứ tự Tab theo vùng, khớp bố cục từ trái sang phải, trên xuống dưới.
+pub const TAB_RAIL: isize = 1;
+pub const TAB_SIDEBAR: isize = 2;
+pub const TAB_THREADS: isize = 3;
+pub const TAB_HEADER: isize = 4;
+pub const TAB_MESSAGES: isize = 5;
+pub const TAB_COMPOSER: isize = 6;
+pub const TAB_INFO: isize = 7;
+
+static KEYBOARD: AtomicBool = AtomicBool::new(false);
+
+/// Chế độ bàn phím: nút nhận tiêu điểm Tab. Bật khi có trình đọc màn hình, hoặc khi người
+/// dùng bắt đầu điều hướng bằng Tab/F6/Alt+số (giữ nguyên tới khi đóng ứng dụng).
+pub fn keyboard_nav() -> bool {
+    active() || KEYBOARD.load(Ordering::Relaxed)
+}
+
+/// Trả `true` nếu vừa chuyển sang chế độ bàn phím (cần dựng lại khung hình).
+pub fn enable_keyboard_nav() -> bool {
+    !KEYBOARD.swap(true, Ordering::Relaxed) && !active()
+}
+
 fn focus_ring() -> Hsla {
     gpui::rgb(FOCUS_RING).into()
 }
@@ -78,7 +100,7 @@ pub trait A11yExt: StatefulInteractiveElement + Styled + Sized {
     /// bằng Tab và kích hoạt bằng Enter/Space (GPUI tự gọi `on_click`), có viền tiêu điểm rõ.
     fn a11y_button(self, label: impl Into<SharedString>) -> Self {
         let el = self.role(Role::Button).aria_label(label);
-        if active() {
+        if keyboard_nav() {
             el.focusable()
                 .tab_stop(true)
                 .focus_visible(|s| s.border_2().border_color(focus_ring()))
@@ -92,6 +114,11 @@ pub trait A11yExt: StatefulInteractiveElement + Styled + Sized {
     fn a11y_toggle(self, label: impl Into<SharedString>, on: bool) -> Self {
         let el = self.a11y_button(label);
         if on { el.aria_selected(true) } else { el }
+    }
+
+    /// Đặt nút vào một vùng trong thứ tự Tab (xem `TAB_*`). Chỉ có tác dụng ở chế độ bàn phím.
+    fn a11y_tab_region(self, region: isize) -> Self {
+        if keyboard_nav() { self.tab_index(region) } else { self }
     }
 
     /// Hộp thoại modal.
@@ -461,7 +488,7 @@ pub fn message_label(m: &api::Message, is_group: bool, peer_name: &str) -> Strin
 pub fn help_text() -> &'static str {
     tr(
         "Phím tắt cho trình đọc màn hình. \
-         F6 hoặc Tab: chuyển giữa danh sách hội thoại, danh sách tin nhắn và ô soạn tin, Shift Tab để quay lại. \
+         Tab đi lần lượt qua menu bên trái, ô tìm kiếm, danh sách hội thoại, các nút trên đầu khung chat, danh sách tin nhắn và ô soạn tin; Shift Tab để quay lại. F6 nhảy thẳng giữa danh sách hội thoại, danh sách tin nhắn và ô soạn tin. \
          Alt 1: danh sách hội thoại. Alt 2: tin nhắn của hội thoại đang mở. Alt 3: ô soạn tin. \
          Trong danh sách: mũi tên lên xuống để duyệt, Home và End về đầu cuối, \
          Enter để mở hội thoại hoặc đọc toàn bộ tin nhắn, gõ chữ cái để nhảy tới tên hội thoại, \
@@ -470,7 +497,7 @@ pub fn help_text() -> &'static str {
          Control K: tìm kiếm. Control F: tìm trong hội thoại. Control dấu phẩy: cài đặt. \
          Control Alt A: bật tắt chế độ trình đọc màn hình.",
         "Screen reader shortcuts. \
-         F6 or Tab: move between the conversation list, the message list and the message box, Shift Tab to go back. \
+         Tab moves through the left menu, the search box, the conversation list, the chat header buttons, the message list and the message box; Shift Tab goes back. F6 jumps between the conversation list, the message list and the message box. \
          Alt 1: conversation list. Alt 2: messages of the open conversation. Alt 3: message box. \
          In a list: up and down arrows to browse, Home and End for first and last, \
          Enter to open a conversation or read a whole message, type a letter to jump to a name, \

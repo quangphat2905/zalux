@@ -1291,6 +1291,7 @@ impl ChatPaneView {
                         .justify_center()
                         .opacity(0.32)
                         .a11y_button(t(lang, "Không hỗ trợ gọi", "Calls unavailable"))
+                        .a11y_tab_region(crate::ui::a11y::TAB_HEADER)
                         .tooltip(move |window, cx| {
                             Tooltip::new(t(lang, "Không hỗ trợ gọi", "Calls unavailable"))
                                 .build(window, cx)
@@ -1307,6 +1308,7 @@ impl ChatPaneView {
                         .justify_center()
                         .opacity(0.32)
                         .a11y_button(t(lang, "Không hỗ trợ gọi video", "Video calls unavailable"))
+                        .a11y_tab_region(crate::ui::a11y::TAB_HEADER)
                         .tooltip(move |window, cx| {
                             Tooltip::new(t(lang, "Không hỗ trợ gọi video", "Video calls unavailable"))
                                 .build(window, cx)
@@ -2456,6 +2458,7 @@ fn header_action_btn(
         .cursor_pointer()
         .hover(move |s| s.bg(hover_bg))
         .a11y_button(tooltip)
+        .a11y_tab_region(crate::ui::a11y::TAB_HEADER)
         .tooltip(move |window, cx| Tooltip::new(tooltip).build(window, cx))
         .on_click(move |_, _, cx| {
             cx.stop_propagation();
@@ -2654,6 +2657,7 @@ pub(crate) fn render_group_greeting_card(
             .cursor_pointer()
             .hover(move |s| s.bg(pal.surface3))
             .a11y_button(t(lang, "Thêm thành viên", "Add members"))
+            .a11y_tab_region(crate::ui::a11y::TAB_MESSAGES)
             .tooltip(move |window, cx| {
                 Tooltip::new(t(lang, "Thêm thành viên", "Add members")).build(window, cx)
             })

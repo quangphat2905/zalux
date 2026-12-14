@@ -86,6 +86,7 @@ pub struct RootShell {
     /// Điều hướng bàn phím cho trình đọc màn hình (F6 / Alt+1 / Alt+2).
     nav_pane: Option<NavPane>,
     nav_focus: FocusHandle,
+    nav_msg_focus: FocusHandle,
     nav_thread_cursor: Option<a11y::NavThread>,
     /// Khoá tin nhắn đang đứng (`None` = tin mới nhất).
     nav_msg_cursor: Option<String>,
@@ -191,8 +192,9 @@ impl RootShell {
             },
         ));
 
-        // Tab trong danh sách hội thoại/tin nhắn = chuyển vùng. Phải chặn trước khi phím tắt
-        // Tab (focus_next) của gpui-component chạy, nên dùng bộ chặn phím thay vì on_key_down.
+        // Lần đầu bấm Tab: bật chế độ bàn phím để mọi nút nhận tiêu điểm theo thứ tự vùng.
+        // Chặn trước phím tắt Tab (focus_next) của gpui-component vì nút chỉ là điểm dừng Tab
+        // từ khung hình sau; lần Tab đầu đưa thẳng vào danh sách hội thoại.
         let weak_self = cx.entity().downgrade();
         subs.push(cx.intercept_keystrokes(move |ev, window, cx| {
             let ks = &ev.keystroke;
@@ -200,12 +202,13 @@ impl RootShell {
             if ks.key != "tab" || m.control || m.alt || m.platform {
                 return;
             }
-            let shift = m.shift;
-            let used = weak_self
-                .update(cx, |this, cx| this.intercept_tab(shift, window, cx))
-                .unwrap_or(false);
-            if used {
-                cx.stop_propagation();
+            if a11y::enable_keyboard_nav() {
+                let used = weak_self
+                    .update(cx, |this, cx| this.start_keyboard_nav(window, cx))
+                    .unwrap_or(false);
+                if used {
+                    cx.stop_propagation();
+                }
             }
         }));
 
@@ -298,7 +301,14 @@ impl RootShell {
             prev_group_open: false,
             last_theme: initial_theme,
             nav_pane: None,
-            nav_focus: cx.focus_handle().tab_stop(true),
+            nav_focus: cx
+                .focus_handle()
+                .tab_stop(true)
+                .tab_index(a11y::TAB_THREADS),
+            nav_msg_focus: cx
+                .focus_handle()
+                .tab_stop(true)
+                .tab_index(a11y::TAB_MESSAGES),
             nav_thread_cursor: None,
             nav_msg_cursor: None,
             last_logged_in: false,
