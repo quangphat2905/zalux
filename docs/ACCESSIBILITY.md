@@ -41,7 +41,8 @@ Mục đang duyệt bằng bàn phím (hội thoại hoặc tin nhắn) luôn c�
 | **Alt+U** | Mở hội thoại chưa đọc kế tiếp |
 | **Ctrl+K** | Tìm kiếm hội thoại, bạn bè, tin nhắn |
 | **Ctrl+F** | Tìm trong hội thoại đang mở |
-| **Ctrl+,** | Cài đặt |
+| **Ctrl+,** hoặc **Ctrl+Shift+P** | Mở/đóng cài đặt |
+| **Ctrl+Q** | Thoát ứng dụng |
 | **Esc** | Đóng hộp thoại hoặc menu |
 | **Ctrl+Alt+A** | Bật hoặc tắt chế độ trình đọc màn hình |
 
@@ -69,10 +70,13 @@ Khi đang tìm kiếm (Ctrl+K), Alt+1 duyệt các hội thoại khớp từ kho
 - **D**: lưu tệp, ảnh, video hoặc tin thoại về máy (mở hộp thoại chọn nơi lưu).
 - **R**: trả lời tin đang chọn (chuyển tới ô soạn tin).
 - **Ctrl+C**: sao chép nội dung tin.
-- **Mũi tên trái** hoặc **Shift+Tab**: quay lại danh sách hội thoại.
+- **Mũi tên trái**: quay lại danh sách hội thoại.
 - **Esc**: về ô soạn tin.
 
 ### Trong ô soạn tin
 
-- **Enter**: gửi tin (theo cài đặt "Enter để gửi").
+- **Enter**: gửi tin (theo cài đặt "Enter để gửi"). **Shift+Enter**: xuống dòng.
+- **Ctrl+B** / **Ctrl+I** / **Ctrl+U**: chữ đậm / nghiêng / gạch chân.
+- Khi gõ **@tên**: **Tab** hoặc **Enter** chọn người được nhắc, **Esc** bỏ gợi ý.
+- **Esc**: đóng bảng emoji/sticker hoặc gợi ý emoji.
 - **Tab** đi tới các nút đính kèm, emoji, định dạng và gửi.
