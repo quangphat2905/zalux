@@ -59,7 +59,14 @@ Khi đang tìm kiếm (Ctrl+K), Alt+1 duyệt các hội thoại khớp từ kho
 
 - **Mũi tên lên/xuống**: duyệt từng tin. Mỗi tin đọc người gửi, nội dung, thời gian và trạng thái (đã xem, đang gửi, gửi lỗi, số cảm xúc).
 - Ở tin cũ nhất, nhấn **mũi tên lên** thêm lần nữa để tải tin cũ hơn.
-- **Enter**: đọc toàn bộ tin, kèm tên tệp và chi tiết cảm xúc.
+- **Enter**: thao tác chính của tin đang chọn:
+  - Tin nhắn thoại: phát, nhấn Enter lần nữa để dừng.
+  - Tệp đính kèm: mở tệp. Nếu chưa có trên máy, tệp được tải về rồi tự mở.
+  - Ảnh, video: mở trình xem, nhấn **Esc** để đóng.
+  - Liên kết: mở trong trình duyệt.
+  - Tin chữ: đọc toàn bộ nội dung.
+- **Phím cách (Space)**: đọc toàn bộ tin, kèm tên tệp và chi tiết cảm xúc.
+- **D**: lưu tệp, ảnh, video hoặc tin thoại về máy (mở hộp thoại chọn nơi lưu).
 - **R**: trả lời tin đang chọn (chuyển tới ô soạn tin).
 - **Ctrl+C**: sao chép nội dung tin.
 - **Mũi tên trái** hoặc **Shift+Tab**: quay lại danh sách hội thoại.

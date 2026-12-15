@@ -152,7 +152,9 @@ impl RootShell {
             }
             (NavPane::Threads, "enter" | "right") if plain => self.activate_thread(window, cx),
             (NavPane::Messages, "left") if plain => self.enter_threads(window, cx),
-            (NavPane::Messages, "enter") if plain => self.read_current_message(cx),
+            (NavPane::Messages, "enter") if plain => self.activate_current_message(cx),
+            (NavPane::Messages, "space") if plain => self.read_current_message(cx),
+            (NavPane::Messages, "d") if plain => self.save_current_attachment(cx),
             (NavPane::Messages, "c") if ctrl && !alt && !shift => self.copy_current_message(cx),
             (NavPane::Messages, "r") if plain && !shift => self.reply_current_message(cx),
             (NavPane::Threads, k) if plain && k.chars().count() == 1 => {
@@ -547,6 +549,136 @@ impl RootShell {
             .unwrap_or((false, String::new()))
     }
 
+    /// Enter trên một tin: phát/dừng tin thoại, mở tệp (tải về nếu chưa có), mở ảnh/video,
+    /// mở liên kết. Tin chữ thì đọc toàn bộ nội dung.
+    fn activate_current_message(&mut self, cx: &mut Context<Self>) {
+        let Some((_, m)) = self.current_message(cx) else {
+            return;
+        };
+        let Some(att) = m.attachment.clone() else {
+            self.read_current_message(cx);
+            return;
+        };
+        let store = self.store.clone();
+        let lang = store.read(cx).lang();
+        let url = attachment_url(&att);
+        match att.kind.as_str() {
+            "voice" => {
+                let was_playing = store.read(cx).playing_voice_url.as_deref() == Some(url.as_str());
+                crate::ui::bubbles::toggle_voice_playback(
+                    store.clone(),
+                    url.clone(),
+                    m.id.clone(),
+                    lang,
+                    cx,
+                );
+                if !url.is_empty() {
+                    let text = if was_playing {
+                        tr("Đã dừng tin nhắn thoại", "Voice message stopped")
+                    } else {
+                        tr("Đang phát tin nhắn thoại", "Playing voice message")
+                    };
+                    store.update(cx, |s, cx| s.announce(text, false, cx));
+                }
+            }
+            "file" => {
+                let name = crate::ui::media::file_name_hint("file", &att.title, &url);
+                let local = self.local_file_for(&att, &url, cx);
+                let text = if !local.is_empty() {
+                    format!("{} {name}", tr("Đang mở tệp", "Opening file"))
+                } else {
+                    format!(
+                        "{} {name}. {}",
+                        tr("Đang tải tệp", "Downloading file"),
+                        tr("Tệp sẽ tự mở khi tải xong.", "It opens when the download finishes.")
+                    )
+                };
+                if !url.is_empty() || !local.is_empty() {
+                    store.update(cx, |s, cx| s.announce(text, false, cx));
+                }
+                chat_actions::open_or_download_file(store, url, name, local, true, cx);
+            }
+            "image" | "gif" | "video" => {
+                let ms = crate::ui::media::media_src(&att.kind, &att.thumb, &att.url, &att.href);
+                let is_video = att.kind == "video" || ms.video;
+                let full = [&ms.full, &ms.preview, &ms.poster, &att.url, &att.href, &att.thumb]
+                    .into_iter()
+                    .map(|u| u.trim())
+                    .find(|u| !u.is_empty())
+                    .unwrap_or_default()
+                    .to_string();
+                if full.is_empty() {
+                    self.read_current_message(cx);
+                    return;
+                }
+                let thumb = if is_video && !ms.poster.is_empty() {
+                    ms.poster.clone()
+                } else {
+                    full.clone()
+                };
+                store.update(cx, |s, cx| {
+                    s.announce(
+                        if is_video {
+                            tr("Đang mở video. Nhấn Esc để đóng.", "Opening video. Press Escape to close.")
+                        } else {
+                            tr("Đang mở ảnh. Nhấn Esc để đóng.", "Opening image. Press Escape to close.")
+                        },
+                        false,
+                        cx,
+                    )
+                });
+                chat_actions::open_media_lightbox(
+                    store,
+                    crate::app::LightboxItem::media(full, thumb, is_video),
+                    cx,
+                );
+            }
+            "link" if !url.is_empty() => {
+                store.update(cx, |s, cx| {
+                    s.announce(tr("Đang mở liên kết", "Opening link"), false, cx)
+                });
+                crate::app::open_external(&url);
+            }
+            _ => self.read_current_message(cx),
+        }
+    }
+
+    /// D: lưu tệp/ảnh/tin thoại về máy (hộp thoại "Lưu thành").
+    fn save_current_attachment(&mut self, cx: &mut Context<Self>) {
+        let Some((_, m)) = self.current_message(cx) else {
+            return;
+        };
+        let att = m.attachment.clone().filter(|a| {
+            matches!(a.kind.as_str(), "file" | "voice" | "image" | "gif" | "video")
+        });
+        let Some(att) = att else {
+            self.store.update(cx, |s, cx| {
+                s.announce(
+                    tr("Tin này không có tệp để lưu", "This message has no file to save"),
+                    false,
+                    cx,
+                )
+            });
+            return;
+        };
+        let url = attachment_url(&att);
+        let name = crate::ui::media::file_name_hint(&att.kind, &att.title, &url);
+        self.store.update(cx, |s, cx| {
+            s.announce(tr("Chọn nơi lưu tệp", "Choose where to save the file"), false, cx)
+        });
+        chat_actions::open_or_download_file(self.store.clone(), url, name, String::new(), false, cx);
+    }
+
+    fn local_file_for(&self, att: &crate::api::Attachment, url: &str, cx: &App) -> String {
+        let s = self.store.read(cx);
+        s.saved_files
+            .get(url)
+            .or_else(|| s.saved_files.get(&att.title))
+            .cloned()
+            .filter(|p| !p.is_empty() && crate::app::is_openable_local(p))
+            .unwrap_or_default()
+    }
+
     fn read_current_message(&mut self, cx: &mut Context<Self>) {
         let Some((_, m)) = self.current_message(cx) else {
             return;
@@ -787,7 +919,12 @@ impl RootShell {
                 let (key, label, p) = match pos {
                     Some(p) => {
                         let m = &s.messages[visible[p]];
-                        (format!("m-{}", msg_key(m)), a11y::message_label(m, is_group, &peer), p)
+                        let mut label = a11y::message_label(m, is_group, &peer);
+                        if let Some(hint) = action_hint(m) {
+                            label.push_str(". ");
+                            label.push_str(hint);
+                        }
+                        (format!("m-{}", msg_key(m)), label, p)
                     }
                     None => {
                         let text = if s.loading_chat {
@@ -831,6 +968,27 @@ impl RootShell {
             )
             .into_any_element()
     }
+}
+
+fn attachment_url(att: &crate::api::Attachment) -> String {
+    if att.href.trim().is_empty() {
+        att.url.trim().to_string()
+    } else {
+        att.href.trim().to_string()
+    }
+}
+
+/// Gợi ý phím cho tin có tệp đính kèm, đọc sau nội dung tin.
+fn action_hint(m: &crate::api::Message) -> Option<&'static str> {
+    let kind = m.attachment.as_ref()?.kind.as_str();
+    Some(match kind {
+        "voice" => tr("Nhấn Enter để phát, D để lưu", "Press Enter to play, D to save"),
+        "file" => tr("Nhấn Enter để mở, D để lưu", "Press Enter to open, D to save"),
+        "image" | "gif" => tr("Nhấn Enter để xem ảnh, D để lưu", "Press Enter to view, D to save"),
+        "video" => tr("Nhấn Enter để xem video, D để lưu", "Press Enter to play, D to save"),
+        "link" => tr("Nhấn Enter để mở liên kết", "Press Enter to open the link"),
+        _ => return None,
+    })
 }
 
 fn step(cur: usize, len: usize, mv: &Move) -> usize {

@@ -491,7 +491,7 @@ pub fn help_text() -> &'static str {
          Tab đi lần lượt qua menu bên trái, ô tìm kiếm, danh sách hội thoại, các nút trên đầu khung chat, danh sách tin nhắn và ô soạn tin; Shift Tab để quay lại. F6 nhảy thẳng giữa danh sách hội thoại, danh sách tin nhắn và ô soạn tin. \
          Alt 1: danh sách hội thoại. Alt 2: tin nhắn của hội thoại đang mở. Alt 3: ô soạn tin. \
          Trong danh sách: mũi tên lên xuống để duyệt, Home và End về đầu cuối, \
-         Enter để mở hội thoại hoặc đọc toàn bộ tin nhắn, gõ chữ cái để nhảy tới tên hội thoại, \
+         Enter để mở hội thoại; ở tin nhắn, Enter để phát tin thoại, mở tệp, xem ảnh hoặc mở liên kết, phím cách để đọc toàn bộ tin, D để lưu tệp về máy, gõ chữ cái để nhảy tới tên hội thoại, \
          Control C để sao chép tin nhắn, Escape để về ô soạn tin. \
          Alt L: đọc tin nhắn cuối. Alt U: mở hội thoại chưa đọc kế tiếp. \
          Control K: tìm kiếm. Control F: tìm trong hội thoại. Control dấu phẩy: cài đặt. \
@@ -500,7 +500,7 @@ pub fn help_text() -> &'static str {
          Tab moves through the left menu, the search box, the conversation list, the chat header buttons, the message list and the message box; Shift Tab goes back. F6 jumps between the conversation list, the message list and the message box. \
          Alt 1: conversation list. Alt 2: messages of the open conversation. Alt 3: message box. \
          In a list: up and down arrows to browse, Home and End for first and last, \
-         Enter to open a conversation or read a whole message, type a letter to jump to a name, \
+         Enter to open a conversation; on a message, Enter plays a voice message, opens a file, shows an image or opens a link, Space reads the whole message, D saves the file, type a letter to jump to a name, \
          Control C to copy a message, Escape to return to the message box. \
          Alt L: read the last message. Alt U: open the next unread conversation. \
          Control K: search. Control F: find in conversation. Control comma: settings. \

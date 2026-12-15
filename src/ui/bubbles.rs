@@ -4196,6 +4196,183 @@ fn voice_waveform_heights(msg: &api::Message) -> [f32; VOICE_WAVE_BARS] {
     std::array::from_fn(|i| 6.0 + ((seed.wrapping_mul(31).wrapping_add(i as u64 * 17)) % 16) as f32)
 }
 
+/// Phát hoặc dừng tin nhắn thoại (nút phát trong bong bóng và phím Enter của trình đọc màn hình).
+pub fn toggle_voice_playback(
+    st: Entity<AppStore>,
+    play_url: String,
+    msg_id: String,
+    lang: Lang,
+    cx: &mut App,
+) {
+    if play_url.is_empty() {
+        st.update(cx, |s, cx| {
+            s.show_toast(
+                t(
+                    lang,
+                    "Không tìm thấy tệp âm thanh",
+                    "Voice audio URL unavailable",
+                ),
+                true,
+                cx,
+            );
+        });
+        return;
+    }
+    let currently_playing =
+        st.read(cx).playing_voice_url.as_deref() == Some(play_url.as_str());
+    if currently_playing {
+        system::sound::stop_preview();
+        st.update(cx, |s, cx| {
+            s.playing_voice_url = None;
+            s.playing_voice_started_at = None;
+            cx.notify();
+        });
+    } else {
+        system::sound::stop_preview();
+        let u_target = play_url.clone();
+        let request = st.update(cx, |s, cx| {
+            s.playing_voice_request = s.playing_voice_request.wrapping_add(1);
+            s.playing_voice_url = Some(u_target.clone());
+            s.playing_voice_started_at = None;
+            cx.notify();
+            s.playing_voice_request
+        });
+        let st_bg = st.clone();
+        let session_gen = st.read(cx).session_gen;
+        let u_dl = play_url.clone();
+        let u_timer = play_url.clone();
+        // Để kho media giữ đuôi từ URL; VoiceSource::prepare sẽ nhận diện định dạng theo magic bytes.
+        let hint =
+            format!("voice-{}", if msg_id.is_empty() { "clip" } else { &msg_id });
+        cx.spawn(async move |cx: &mut AsyncApp| {
+            let res = spawn_bg(async move {
+                let source = system::voice::VoiceSource::parse(&u_dl)?;
+                let path = api::save_media(&source.download_url, &hint).await?;
+                source.prepare(std::path::Path::new(&path))
+            })
+            .await;
+            match res {
+                Ok(Ok(clip)) => {
+                    let still_active = st_bg.read_with(cx, |s, _| {
+                        s.session_gen == session_gen
+                            && s.playing_voice_request == request
+                            && s.playing_voice_url.as_deref()
+                                == Some(u_timer.as_str())
+                    });
+                    if !still_active {
+                        return;
+                    }
+                    let clip_path = clip.path().to_path_buf();
+                    let play_res = spawn_bg(async move {
+                        tokio::task::spawn_blocking(move || {
+                            system::sound::play_preview_checked(&clip_path)
+                        })
+                        .await
+                        .unwrap_or_else(|e| Err(e.to_string()))
+                    })
+                    .await
+                    .unwrap_or_else(|e| Err(e.to_string()));
+                    let playback_gen = match play_res {
+                        Ok(gen) => gen,
+                        Err(err) => {
+                            st_bg.update(cx, |s, cx| {
+                                if s.session_gen != session_gen
+                                    || s.playing_voice_request != request
+                                    || s.playing_voice_url.as_deref()
+                                        != Some(u_timer.as_str())
+                                {
+                                    return;
+                                }
+                                s.playing_voice_url = None;
+                                s.playing_voice_started_at = None;
+                                s.show_toast(err, true, cx);
+                            });
+                            return;
+                        }
+                    };
+                    let still_active = st_bg.read_with(cx, |s, _| {
+                        s.session_gen == session_gen
+                            && s.playing_voice_request == request
+                            && s.playing_voice_url.as_deref()
+                                == Some(u_timer.as_str())
+                    });
+                    if !still_active {
+                        if system::sound::preview_generation() == playback_gen {
+                            system::sound::stop_preview();
+                        }
+                        return;
+                    }
+                    let started = std::time::Instant::now();
+                    st_bg.update(cx, |s, cx| {
+                        s.playing_voice_started_at = Some(started);
+                        cx.notify();
+                    });
+                    loop {
+                        cx.background_executor()
+                            .timer(Duration::from_millis(50))
+                            .await;
+                        let still_active = st_bg.read_with(cx, |s, _| {
+                            s.session_gen == session_gen
+                                && s.playing_voice_request == request
+                                && s.playing_voice_url.as_deref()
+                                    == Some(u_timer.as_str())
+                        });
+                        if !still_active {
+                            if system::sound::preview_generation() == playback_gen {
+                                system::sound::stop_preview();
+                            }
+                            break;
+                        }
+                        let running = system::sound::preview_generation()
+                            == playback_gen
+                            && system::sound::preview_is_playing();
+                        st_bg.update(cx, |s, cx| {
+                            if !running {
+                                s.playing_voice_url = None;
+                                s.playing_voice_started_at = None;
+                            }
+                            cx.notify();
+                        });
+                        if !running {
+                            break;
+                        }
+                    }
+                    drop(clip);
+                }
+                Ok(Err(e)) => {
+                    st_bg.update(cx, |s, cx| {
+                        if s.session_gen != session_gen
+                            || s.playing_voice_request != request
+                            || s.playing_voice_url.as_deref()
+                                != Some(u_timer.as_str())
+                        {
+                            return;
+                        }
+                        s.playing_voice_url = None;
+                        s.playing_voice_started_at = None;
+                        s.show_toast(e, true, cx);
+                    });
+                }
+                Err(e) => {
+                    st_bg.update(cx, |s, cx| {
+                        if s.session_gen != session_gen
+                            || s.playing_voice_request != request
+                            || s.playing_voice_url.as_deref()
+                                != Some(u_timer.as_str())
+                        {
+                            return;
+                        }
+                        s.playing_voice_url = None;
+                        s.playing_voice_started_at = None;
+                        s.show_toast(e.to_string(), true, cx);
+                    });
+                }
+            }
+        })
+        .detach();
+    }
+}
+
 fn render_voice_bubble(
     store: &Entity<AppStore>,
     idx: usize,
@@ -4276,6 +4453,12 @@ fn render_voice_bubble(
                 .id(ElementId::Name(SharedString::from(format!(
                     "voice-btn-{idx}"
                 ))))
+                .a11y_button(if is_playing {
+                    t(lang, "Dừng tin nhắn thoại", "Stop voice message")
+                } else {
+                    t(lang, "Phát tin nhắn thoại", "Play voice message")
+                })
+                .a11y_tab_region(crate::ui::a11y::TAB_MESSAGES)
                 .size(px(34.0))
                 .rounded_full()
                 .bg(pal.accent)
@@ -4288,173 +4471,7 @@ fn render_voice_bubble(
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_click(move |_, _, cx| {
                     cx.stop_propagation();
-                    if play_url.is_empty() {
-                        st.update(cx, |s, cx| {
-                            s.show_toast(
-                                t(
-                                    lang,
-                                    "Không tìm thấy tệp âm thanh",
-                                    "Voice audio URL unavailable",
-                                ),
-                                true,
-                                cx,
-                            );
-                        });
-                        return;
-                    }
-                    let currently_playing =
-                        st.read(cx).playing_voice_url.as_deref() == Some(play_url.as_str());
-                    if currently_playing {
-                        system::sound::stop_preview();
-                        st.update(cx, |s, cx| {
-                            s.playing_voice_url = None;
-                            s.playing_voice_started_at = None;
-                            cx.notify();
-                        });
-                    } else {
-                        system::sound::stop_preview();
-                        let u_target = play_url.clone();
-                        let request = st.update(cx, |s, cx| {
-                            s.playing_voice_request = s.playing_voice_request.wrapping_add(1);
-                            s.playing_voice_url = Some(u_target.clone());
-                            s.playing_voice_started_at = None;
-                            cx.notify();
-                            s.playing_voice_request
-                        });
-                        let st_bg = st.clone();
-                        let session_gen = st.read(cx).session_gen;
-                        let u_dl = play_url.clone();
-                        let u_timer = play_url.clone();
-                        // Để kho media giữ đuôi từ URL; VoiceSource::prepare sẽ nhận diện định dạng theo magic bytes.
-                        let hint =
-                            format!("voice-{}", if msg_id.is_empty() { "clip" } else { &msg_id });
-                        cx.spawn(async move |cx: &mut AsyncApp| {
-                            let res = spawn_bg(async move {
-                                let source = system::voice::VoiceSource::parse(&u_dl)?;
-                                let path = api::save_media(&source.download_url, &hint).await?;
-                                source.prepare(std::path::Path::new(&path))
-                            })
-                            .await;
-                            match res {
-                                Ok(Ok(clip)) => {
-                                    let still_active = st_bg.read_with(cx, |s, _| {
-                                        s.session_gen == session_gen
-                                            && s.playing_voice_request == request
-                                            && s.playing_voice_url.as_deref()
-                                                == Some(u_timer.as_str())
-                                    });
-                                    if !still_active {
-                                        return;
-                                    }
-                                    let clip_path = clip.path().to_path_buf();
-                                    let play_res = spawn_bg(async move {
-                                        tokio::task::spawn_blocking(move || {
-                                            system::sound::play_preview_checked(&clip_path)
-                                        })
-                                        .await
-                                        .unwrap_or_else(|e| Err(e.to_string()))
-                                    })
-                                    .await
-                                    .unwrap_or_else(|e| Err(e.to_string()));
-                                    let playback_gen = match play_res {
-                                        Ok(gen) => gen,
-                                        Err(err) => {
-                                            st_bg.update(cx, |s, cx| {
-                                                if s.session_gen != session_gen
-                                                    || s.playing_voice_request != request
-                                                    || s.playing_voice_url.as_deref()
-                                                        != Some(u_timer.as_str())
-                                                {
-                                                    return;
-                                                }
-                                                s.playing_voice_url = None;
-                                                s.playing_voice_started_at = None;
-                                                s.show_toast(err, true, cx);
-                                            });
-                                            return;
-                                        }
-                                    };
-                                    let still_active = st_bg.read_with(cx, |s, _| {
-                                        s.session_gen == session_gen
-                                            && s.playing_voice_request == request
-                                            && s.playing_voice_url.as_deref()
-                                                == Some(u_timer.as_str())
-                                    });
-                                    if !still_active {
-                                        if system::sound::preview_generation() == playback_gen {
-                                            system::sound::stop_preview();
-                                        }
-                                        return;
-                                    }
-                                    let started = std::time::Instant::now();
-                                    st_bg.update(cx, |s, cx| {
-                                        s.playing_voice_started_at = Some(started);
-                                        cx.notify();
-                                    });
-                                    loop {
-                                        cx.background_executor()
-                                            .timer(Duration::from_millis(50))
-                                            .await;
-                                        let still_active = st_bg.read_with(cx, |s, _| {
-                                            s.session_gen == session_gen
-                                                && s.playing_voice_request == request
-                                                && s.playing_voice_url.as_deref()
-                                                    == Some(u_timer.as_str())
-                                        });
-                                        if !still_active {
-                                            if system::sound::preview_generation() == playback_gen {
-                                                system::sound::stop_preview();
-                                            }
-                                            break;
-                                        }
-                                        let running = system::sound::preview_generation()
-                                            == playback_gen
-                                            && system::sound::preview_is_playing();
-                                        st_bg.update(cx, |s, cx| {
-                                            if !running {
-                                                s.playing_voice_url = None;
-                                                s.playing_voice_started_at = None;
-                                            }
-                                            cx.notify();
-                                        });
-                                        if !running {
-                                            break;
-                                        }
-                                    }
-                                    drop(clip);
-                                }
-                                Ok(Err(e)) => {
-                                    st_bg.update(cx, |s, cx| {
-                                        if s.session_gen != session_gen
-                                            || s.playing_voice_request != request
-                                            || s.playing_voice_url.as_deref()
-                                                != Some(u_timer.as_str())
-                                        {
-                                            return;
-                                        }
-                                        s.playing_voice_url = None;
-                                        s.playing_voice_started_at = None;
-                                        s.show_toast(e, true, cx);
-                                    });
-                                }
-                                Err(e) => {
-                                    st_bg.update(cx, |s, cx| {
-                                        if s.session_gen != session_gen
-                                            || s.playing_voice_request != request
-                                            || s.playing_voice_url.as_deref()
-                                                != Some(u_timer.as_str())
-                                        {
-                                            return;
-                                        }
-                                        s.playing_voice_url = None;
-                                        s.playing_voice_started_at = None;
-                                        s.show_toast(e.to_string(), true, cx);
-                                    });
-                                }
-                            }
-                        })
-                        .detach();
-                    }
+                    toggle_voice_playback(st.clone(), play_url.clone(), msg_id.clone(), lang, cx);
                 })
                 .child(icon(
                     if is_playing {
