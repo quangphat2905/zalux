@@ -46,6 +46,20 @@ Mục đang duyệt bằng bàn phím (hội thoại hoặc tin nhắn) luôn c�
 | **Esc** | Đóng hộp thoại hoặc menu |
 | **Ctrl+Alt+A** | Bật hoặc tắt chế độ trình đọc màn hình |
 
+### Cuộc gọi
+
+Dùng được ở mọi cửa sổ: cửa sổ chính, cửa sổ cuộc gọi, popup cuộc gọi đến.
+
+| Phím | Tác dụng |
+| :--- | :--- |
+| **Ctrl+Shift+H** | Kết thúc cuộc gọi, rời cuộc gọi nhóm, hoặc từ chối cuộc gọi đến |
+| **Ctrl+Shift+S** | Trả lời cuộc gọi đến |
+| **Ctrl+Shift+D** | Từ chối cuộc gọi đến |
+| **Ctrl+Shift+M** | Bật hoặc tắt micro |
+| **Ctrl+Shift+O** | Bật hoặc tắt camera |
+
+Trong cửa sổ cuộc gọi, **Tab** đi qua các nút Micro, Camera, Kết thúc…; nhấn **Enter** hoặc **Space** để bấm.
+
 ### Trong danh sách hội thoại
 
 - **Mũi tên lên/xuống**: duyệt từng hội thoại. Mỗi mục đọc tên, số tin chưa đọc, trạng thái ghim hoặc tắt thông báo, tin cuối và thời gian.

@@ -495,6 +495,7 @@ pub fn help_text() -> &'static str {
          Control C để sao chép tin nhắn, Escape để về ô soạn tin. \
          Alt L: đọc tin nhắn cuối. Alt U: mở hội thoại chưa đọc kế tiếp. \
          Control K: tìm kiếm. Control F: tìm trong hội thoại. Control dấu phẩy: cài đặt. \
+         Cuộc gọi: Control Shift H kết thúc hoặc từ chối, Control Shift S trả lời, Control Shift D từ chối, Control Shift M bật tắt micro, Control Shift O bật tắt camera. \
          Control Alt A: bật tắt chế độ trình đọc màn hình.",
         "Screen reader shortcuts. \
          Tab moves through the left menu, the search box, the conversation list, the chat header buttons, the message list and the message box; Shift Tab goes back. F6 jumps between the conversation list, the message list and the message box. \
@@ -504,6 +505,7 @@ pub fn help_text() -> &'static str {
          Control C to copy a message, Escape to return to the message box. \
          Alt L: read the last message. Alt U: open the next unread conversation. \
          Control K: search. Control F: find in conversation. Control comma: settings. \
+         Calls: Control Shift H ends or declines, Control Shift S answers, Control Shift D declines, Control Shift M toggles the microphone, Control Shift O toggles the camera. \
          Control Alt A: toggle screen reader mode.",
     )
 }

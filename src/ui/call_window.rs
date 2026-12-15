@@ -23,6 +23,7 @@ use gpui::{
     linear_color_stop, linear_gradient, point, px, size,
 };
 
+use crate::ui::a11y::A11yExt as _;
 use crate::app::{AppStore, IncomingPopupState, call_actions};
 use crate::i18n::t;
 use crate::ui::common::render_avatar;
@@ -313,6 +314,7 @@ impl Render for IncomingCallWindowView {
             .child(
                 div()
                     .id("inc-win-close")
+                    .a11y_button(crate::ui::a11y::tr("Từ chối và đóng", "Decline and close"))
                     .size(px(28.0))
                     .rounded_full()
                     .bg(hexa(0xffffff, 0.07))
@@ -406,6 +408,7 @@ impl Render for IncomingCallWindowView {
                     .child(
                         div()
                             .id("inc-btn-nocam")
+                            .a11y_button(crate::ui::a11y::tr("Trả lời không bật camera", "Answer without camera"))
                             .size(px(50.0))
                             .rounded_full()
                             .bg(hexa(0xffffff, 0.11))
@@ -451,6 +454,7 @@ impl Render for IncomingCallWindowView {
                 .child(
                     div()
                         .id("inc-btn-accept")
+                        .a11y_button(crate::ui::a11y::tr("Trả lời", "Answer"))
                         .size(px(54.0))
                         .rounded_full()
                         .bg(linear_gradient(
@@ -527,6 +531,7 @@ impl Render for IncomingCallWindowView {
             .child(
                 div()
                     .id("inc-btn-decline")
+                    .a11y_button(crate::ui::a11y::tr("Từ chối", "Decline"))
                     .size(px(54.0))
                     .rounded_full()
                     .bg(linear_gradient(

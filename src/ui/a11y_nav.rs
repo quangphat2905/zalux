@@ -970,6 +970,96 @@ impl RootShell {
     }
 }
 
+/// Phím tắt cuộc gọi, dùng được ở mọi cửa sổ (cửa sổ chính, cửa sổ cuộc gọi, popup cuộc gọi đến):
+/// Ctrl+Shift+H kết thúc/rời/từ chối, Ctrl+Shift+S trả lời, Ctrl+Shift+D từ chối,
+/// Ctrl+Shift+M bật/tắt micro, Ctrl+Shift+O bật/tắt camera. Trả `true` nếu đã xử lý.
+pub(crate) fn handle_call_shortcut(
+    store: &gpui::Entity<crate::app::AppStore>,
+    key: &str,
+    cx: &mut App,
+) -> bool {
+    use crate::app::call_actions as ca;
+    let (one, group) = {
+        let s = store.read(cx);
+        let one = s
+            .call_state
+            .as_ref()
+            .filter(|c| !matches!(c.state.as_str(), "ended" | "incoming-ended"))
+            .map(|c| c.state == "incoming");
+        let group = s
+            .group_call
+            .as_ref()
+            .filter(|g| !matches!(g.state.as_str(), "ended" | "incoming-ended"))
+            .map(|g| g.incoming());
+        (one, group)
+    };
+    if one.is_none() && group.is_none() {
+        if matches!(key, "h" | "s" | "d" | "m" | "o") {
+            store.update(cx, |s, cx| {
+                s.announce(tr("Không có cuộc gọi nào", "No call in progress"), false, cx)
+            });
+            return true;
+        }
+        return false;
+    }
+    let st = store.clone();
+    let say = |text: &'static str, cx: &mut App| {
+        store.update(cx, |s, cx| s.announce(text, true, cx));
+    };
+    match (key, one, group) {
+        // Kết thúc / từ chối
+        ("h", Some(true), _) | ("d", Some(true), _) => {
+            ca::call_decline(st, cx);
+            say(tr("Đã từ chối cuộc gọi", "Call declined"), cx);
+        }
+        ("h", Some(false), _) => {
+            ca::call_hangup(st, cx);
+            say(tr("Đã kết thúc cuộc gọi", "Call ended"), cx);
+        }
+        ("h", None, Some(true)) | ("d", None, Some(true)) => {
+            ca::group_decline(st, cx);
+            say(tr("Đã từ chối cuộc gọi nhóm", "Group call declined"), cx);
+        }
+        ("h", None, Some(false)) => {
+            ca::group_hangup(st, cx);
+            say(tr("Đã rời cuộc gọi nhóm", "Left group call"), cx);
+        }
+        // Trả lời
+        ("s", Some(true), _) => {
+            ca::call_accept(st, cx);
+            say(tr("Đã trả lời cuộc gọi", "Call answered"), cx);
+        }
+        ("s", None, Some(true)) => {
+            ca::group_accept(st, cx);
+            say(tr("Đã tham gia cuộc gọi nhóm", "Joined group call"), cx);
+        }
+        // Micro / camera trong cuộc gọi
+        ("m", Some(false), _) => {
+            let muted = store.read(cx).call_state.as_ref().is_some_and(|c| c.muted);
+            ca::call_toggle_mute(st, cx);
+            say(if muted { tr("Đã bật micro", "Microphone on") } else { tr("Đã tắt micro", "Microphone muted") }, cx);
+        }
+        ("m", None, Some(false)) => {
+            ca::group_toggle_mute(st, cx);
+            say(tr("Đã đổi trạng thái micro", "Microphone toggled"), cx);
+        }
+        ("o", Some(false), _) => {
+            let on = store.read(cx).call_state.as_ref().is_some_and(|c| c.cam_on);
+            ca::call_toggle_camera(st, cx);
+            say(if on { tr("Đã tắt camera", "Camera off") } else { tr("Đã bật camera", "Camera on") }, cx);
+        }
+        ("o", None, Some(false)) => {
+            ca::group_toggle_camera(st, cx);
+            say(tr("Đã đổi trạng thái camera", "Camera toggled"), cx);
+        }
+        ("s" | "d" | "m" | "o", _, _) => {
+            say(tr("Phím này không dùng được lúc này", "Not available right now"), cx);
+        }
+        _ => return false,
+    }
+    true
+}
+
 fn attachment_url(att: &crate::api::Attachment) -> String {
     if att.href.trim().is_empty() {
         att.url.trim().to_string()

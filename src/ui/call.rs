@@ -591,6 +591,7 @@ fn bar_pill_btn(
         .flex_shrink_0()
         .cursor_pointer()
         .hover(move |s| s.bg(hover_bg))
+        .a11y_button(crate::ui::a11y::icon_label(ico))
         .on_click(move |_, window, cx| {
             cx.stop_propagation();
             on_click(window, cx);
@@ -631,6 +632,7 @@ fn render_incoming_1v1_bar(
         .child(
             div()
                 .id("callbar-inc-accept")
+                .a11y_button(t(lang, "Trả lời", "Answer"))
                 .px(px(12.0))
                 .py(px(5.0))
                 .rounded_full()

@@ -196,10 +196,27 @@ impl RootShell {
         // Chặn trước phím tắt Tab (focus_next) của gpui-component vì nút chỉ là điểm dừng Tab
         // từ khung hình sau; lần Tab đầu đưa thẳng vào danh sách hội thoại.
         let weak_self = cx.entity().downgrade();
+        let main_window = window.window_handle();
+        let store_keys = store.clone();
         subs.push(cx.intercept_keystrokes(move |ev, window, cx| {
             let ks = &ev.keystroke;
             let m = &ks.modifiers;
+            // Phím tắt cuộc gọi (Ctrl+Shift+H/S/D/M/O) dùng được ở mọi cửa sổ.
+            if (m.control || m.platform) && m.shift && !m.alt {
+                let key = ks.key.to_ascii_lowercase();
+                if a11y_nav::handle_call_shortcut(&store_keys, &key, cx) {
+                    cx.stop_propagation();
+                }
+                return;
+            }
             if ks.key != "tab" || m.control || m.alt || m.platform {
+                return;
+            }
+            if window.window_handle() != main_window {
+                // Cửa sổ cuộc gọi: chỉ bật chế độ bàn phím, để Tab đi qua các nút như thường.
+                if a11y::enable_keyboard_nav() {
+                    window.refresh();
+                }
                 return;
             }
             if a11y::enable_keyboard_nav() {

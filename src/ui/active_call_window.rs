@@ -25,6 +25,7 @@ use gpui::{
 };
 use gpui_component::Root;
 
+use crate::ui::a11y::A11yExt as _;
 use crate::api;
 use crate::app::{
     ActiveCallSnapshot, AppStore, CallUi, GroupMemberUi, GroupUi, call_actions, media_cache,
@@ -2587,6 +2588,30 @@ impl Render for ActiveCallWindowView {
             root = root.child(self.render_devices_popover(lang, cx));
         }
 
+        // Thông báo cho trình đọc màn hình ngay trong cửa sổ cuộc gọi (vd "Đã tắt micro").
+        if crate::ui::a11y::active() {
+            let (text, seq, urgent) = {
+                let s = self.store.read(cx);
+                (s.a11y_announce.clone(), s.a11y_announce_seq, s.a11y_announce_assertive)
+            };
+            if !text.is_empty() {
+                let region = gpui_component::live_region::LiveRegion::new(
+                    SharedString::from(format!("ac-live-{seq}")),
+                    text,
+                )
+                .size(px(1.0));
+                root = root.child(
+                    div()
+                        .absolute()
+                        .top_0()
+                        .left_0()
+                        .size(px(1.0))
+                        .overflow_hidden()
+                        .child(if urgent { region.assertive() } else { region }),
+                );
+            }
+        }
+
         root
     }
 }
@@ -2612,6 +2637,7 @@ fn top_icon_btn(
         .items_center()
         .justify_center()
         .cursor_pointer()
+        .a11y_button(crate::ui::a11y::icon_label(ico))
         .on_click(move |_, window, cx| {
             cx.stop_propagation();
             on_click(window, cx);
@@ -2669,6 +2695,7 @@ fn dock_btn(
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
+                .a11y_toggle(label, is_active || is_off)
                 .on_click(move |_, window, cx| {
                     cx.stop_propagation();
                     on_click(window, cx);
